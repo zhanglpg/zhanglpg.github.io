@@ -1,6 +1,14 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-11-28 09:33",
+  "last_run": "2026-11-29 09:31",
   "entries": [
+    {
+        "date": "2026-11-29",
+        "added": [
+            "swaflow-3b"
+        ],
+        "upgraded": [],
+        "note": "Added Tokyo Tech / AIST's SwaFlow 3B (3.74B dense, verified) — the atlas's first Riemannian-flow language model and a third non-autoregressive paradigm alongside the diffusion LMs. Instead of next-token prediction the stack learns a continuous velocity field on the unit hypersphere from noise to clean token embeddings, conditioned per sequence by α (1 = clean, 0 = noise), and generation integrates that flow for the whole 2,048-token sequence (~64 Euler steps) with a clean prefix held as the condition. 28 bidirectional, non-causal MHA blocks (24 × 128 heads, qk-RMSNorm, RoPE θ 500K, SwiGLU 8,192) with per-block AdaLN driven by a 512-d α/time embedding; exact 3,741,325,312 params measured from the FP32 single-file header. The suite also ships 150M/500M/1B flow models, autoregressive twins and full training states — the authors are explicit that it is for studying the paradigm, not applications (every AR twin, even 150M, beats the 3B flow model on multiple choice). Considered and skipped: MinimaLabs KLM-1.6-Chat (99M GDN/attention hybrid at toy scale), inclusionAI Ling-3.2-air (42L/2560d 512-expert recipe identical to tracked Ling-3.0-flash-VL, only 256K context), Baidu ERNIE-5.5-Flash-Preview (post-train of tracked ERNIE 5.5 Flash Base), SenseNova U1.6-8B-MoT (created Nov 16, out of window; 8B MoT refresh of the adjudicated-skipped family), Pragma-1-4B/-2B and Zual Triolet-1.7B (small dense / ternary hobby models), SwaFlow's own AR twins and 150M/500M/1B siblings, plus the usual finetune/quant/LoRA/merge churn. WATCH unchanged: Kimi-K3-Base, Muse-Spark-Open and Prism-pro still 401, no Beam report; both partials (LLaDA2.2-flash, DeepSeek-V4-Flash-Vision-Exp) unchanged."
+    },
     {
         "date": "2026-11-28",
         "added": [
@@ -156,12 +164,6 @@ window.ATLAS_CHANGELOG = {
         ],
         "upgraded": [],
         "note": "Added Xiaomi-Lens-0 (4.6B, Apache-2.0, verified): Xiaomi's grounded-reasoning MLLM on a Qwen3.5-4B hybrid backbone (24 Gated DeltaNet + 8 gated full-attention layers) that predicts pixel masks from its own visual latents — each <|mask|> token's hidden state plus vision-encoder patch features feed a 0.084B decoder, so mask supervision reaches the shared backbone with no extra segmentation encoder (arXiv 2610.23279; +5.6 pts over Qwen3.5 on RefCOCO splits). Skipped: VAST-AI EdenLive (real-time proxy-video rendering; its DiTs are stock WanTransformer3DModel configs — Wan2.1-14B/Wan2.2-5B family plus a DINOv3 control encoder, no new architecture or tech report), lodestones Kromoss (MOSS-Image-Base finetune), and a wave of DeepSeek-V4.1-Flash-1017 / flux-3-klein / MOSS-Image quants and repacks; WATCH items unchanged (Muse-Spark gate, ML4, Kimi-K3-Base, Prism flags-only)."
-    },
-    {
-        "date": "2026-10-19",
-        "added": [],
-        "upgraded": [],
-        "note": "Checked — no changes. Discovery window Oct 18 09:55 → Oct 19 09:25: createdAt sweep (top-500, generation/image/video pipelines), likes7d top-40, trendingScore top-60, and a 33-org lastModified sweep — zero new qualifying releases. Everything trending was already tracked (DeepSeek-V4.1-Flash, MiniCPM-V 4.7, LFM2.5-24B-A2B, Hy-Memory, MOSS-Image, Dory, Ling-3.1-flash, iris-3b) or a derivative/quant/repack of a tracked model (V4.1-Flash-1017 strata/FLARE ports, Hy-Memory-FP8, Dory BF16/GGUF/MXFP8, Comfy-Org MOSS-Image, klein-comfy ComfyUI repack, Underdog-Saluki = Qwen3.8-27B quant). Skipped as out of scope: nvidia cosmos3-nano-libero10 robot-data exports (0 likes), Nemotron-3.5-Parse (document-parser utility VLM: C-RADIOv4-SO400M + 10L mBART decoder — indra-ocr class), mistralai Timestral (time-series forecasting), UltraBERT 150M/380M (BERT-class retrieval encoders), swiss-ai Apertus 1.5 (Oct-18 news was documentation for Jul–Sep weights; dense standard architecture), LiquidAI d1-omni GGUF (decision-router skip list). WATCH rechecks: Mistral Large 4 'le Chonk' placeholder repo now 401s with ETA Oct 31; meta-models Muse-Spark-Open-816B-A42B still gated-manual 401; Kimi-K3-Base, LTX-2.5 and flux-3-image-klein still gated 401; reflection org has no Beam tech report or 1.1 yet (FP8/NVFP4/DFlash2 siblings are derivatives); FrancisRing/Prism config still flags-only. Partial rechecks: LLaDA2.2-flash + DeepSeek-V4-Flash-Vision-Exp configs unchanged — stay partial. 83 models unchanged, v40."
     }
 ]
 };
