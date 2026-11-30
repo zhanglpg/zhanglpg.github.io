@@ -6233,6 +6233,179 @@ window.MODELS = [
 ]
 },
 {
+"id": "longcat-2-5",
+"name": "LongCat-2.5",
+"org": "Meituan",
+"family": "LongCat",
+"released": "2026-11",
+"license": "MIT",
+"modality": "multimodal",
+"decoder_type": "MoE",
+"params_total_B": 1600,
+"params_active_B": 48,
+"n_layers": 38,
+"d_model": 8192,
+"d_ff": 12288,
+"d_ff_moe": 2048,
+"n_heads": 64,
+"n_kv_heads": 64,
+"head_dim": 192,
+"attention": "sparse",
+"attention_detail": "LongCat-2.0's ScMoE dual-path backbone, confirmed tensor-for-tensor: each of the 38 layers = 2 MLA blocks + 2 dense FFN (12,288) + 1 shortcut-connected MoE. self_attn.0 carries the LSA indexer (32 heads × 128, RMS key-norm, top-2,048) and self_attn.1 reuses its indices via cross-layer indexing; the streaming-aware budget keeps 1,024 recent tokens and 16 initial tokens. MLA: q_lora 1,536 / kv_lora 512, qk_nope 128 + qk_rope 64, v 128; partial-RoPE θ 1M, deepseek_yarn ×120 over an 8K base. 768 routed experts top-12 from a pool that also holds 128 zero-computation identity experts; the 3-layer MTP draft shares the same cross-layer index pass.",
+"n_experts": 768,
+"active_experts": 12,
+"shared_experts": 0,
+"vocab_size": 163840,
+"context_length": 1048576,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "partial-RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": {
+"encoder": "LongCat discrete visual tokenizer (ViT 32L/1280d + 8-stage RQ)",
+"encoder_params_B": 3.12,
+"fusion": "early-fusion",
+"notes": "32-layer 1,280-d ViT (16 heads, patch 14, temporal 2, four full-attention blocks at 7/15/23/31, window 112) produces 3,584-d patch features that an 8-stage residual VQ (8 codebooks × 16,384 codes at 3,584-d) turns into discrete visual tokens; eight 16,384 × 8,192 embedding tables (one per RQ stage) plus an 8,192-d bridge transformer map the codes into the LM embedding space. Video is decoded at 1 fps, up to 128 frames per clip. 3.12B tensors measured across the two mm shards (8.12 GB at mixed BF16/F32, includes VQ EMA buffers)."
+},
+"notes": "Meituan's native-multimodal successor to LongCat-2.0 — same 1.6T/48B scale, same 38-layer ScMoE backbone (2,334 tensors per layer, identical to 2.0), plus a 3.12B visual stack that tokenizes native-resolution images into RQ codes in the LongCat-Next lineage: visual tokens are aligned with text in one semantic space and ride the same embedding tables and MoE as everything else. 135B N-gram parameters in 16 over-tokenizer tables, 128 zero-compute identity experts in the routing pool, 3-layer MTP. Released BF16 (3.56 TB index ≈ 1.78T tensors incl. n-gram and visual tables; official count 1.6T); the card's W4A4 FlatQuant recipe is the INT4 NPU serving path for domestic accelerators, not the released weight format. Repo created 2026-11-04 and slipped past the Nov-27 catch-up sweep.",
+"sources": [
+"https://longcat.ai/blog/longcat-2.5/",
+"https://huggingface.co/meituan-longcat/LongCat-2.5",
+"https://huggingface.co/meituan-longcat/LongCat-2.5/raw/main/config.json",
+"https://huggingface.co/meituan-longcat/LongCat-2.5/raw/main/model.safetensors.index.json",
+"https://arxiv.org/abs/2603.27538"
+],
+"confidence": "verified",
+"attn_modules": [
+{
+"kind": "dsaidx",
+"title": "LSA — sparse indexer (top-k token selection)",
+"p": {
+"iheads": 32,
+"idim": 128,
+"topk": 2048,
+"keynorm": "RMS",
+"note": "streaming-aware budget · hierarchical block → token recall",
+"cache": "CLI: one index pass serves 2 consecutive attention blocks; all 3 MTP draft steps reuse it"
+},
+"notes": [
+"LSA indexer replaces DSA's lightning indexer",
+"CLI: one index pass serves 2 attention blocks",
+"1,024 recent + 16 initial tokens local budget"
+]
+},
+{
+"kind": "mla",
+"title": "MLA base (2 blocks per layer, ScMoE dual-path)",
+"p": {
+"d": 8192,
+"nh": 64,
+"qlora": 1536,
+"kvlora": 512,
+"nope": 128,
+"rope": 64,
+"v": 128,
+"yarn": "deepseek_yarn ×120",
+"cache": "576 el/token per attn block × 76 blocks — LSA masks to the top-2048 selected tokens"
+},
+"notes": [
+"each layer: 2 MLA + 2 dense FFN + 1 MoE",
+"routing pool adds 128 zero-compute identity experts",
+"vision: 8-stage RQ codes → 8 embedding tables"
+]
+}
+],
+"attn_bullets": [
+"attention cost ≈ O(L·k), k = 2,048 — the indexer recalls candidates, MLA attends to the winners",
+"visual tokens are discrete RQ codes aligned with text in one embedding space"
+]
+},
+{
+"id": "xing4-1-preview",
+"name": "Xing4.1-Preview",
+"org": "China Telecom",
+"family": "Xing",
+"released": "2026-11",
+"license": "Apache-2.0",
+"modality": "text",
+"decoder_type": "MoE",
+"params_total_B": 285,
+"params_active_B": 17,
+"n_layers": 45,
+"d_model": 4096,
+"d_ff": 18432,
+"d_ff_moe": 2048,
+"n_heads": 128,
+"n_kv_heads": 128,
+"head_dim": 192,
+"attention": "sparse",
+"attention_detail": "45 layers: 3 dense FFN layers (18,432) then 42 MoE layers; every layer is MLA + DSA. MLA q_lora 1,536 / kv_lora 512, qk_nope 128 + qk_rope 64, v 128, 128 heads. DSA (DeepSeek Sparse Attention): a 64-head × 128-d lightning indexer scores and selects the top-2,048 keys per query, so attention runs over a sparse 2K-token window inside a native 1M-token context (YaRN ×32 from a 32K base, θ 100K). 256 routed experts top-8 + 1 shared, sigmoid/noaux_tc routing, routed scale 2.5; 1 MTP layer (num_nextn_predict_layers 1).",
+"n_experts": 256,
+"active_experts": 8,
+"shared_experts": 1,
+"vocab_size": 131072,
+"context_length": 1048576,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": null,
+"notes": "China Telecom's (TeleAI / Xingchen AGI Lab) 285B/17B agentic flagship, trained from scratch on 8,192 Ascend 910C chips with MindSpore — a deliberate wide-and-shallow redesign (45 layers at 4,096 hidden) chosen to raise arithmetic intensity for Ascend's cube units, with MLA + DSA adopted from DeepSeek V3.2 because matrix-heavy sparse attention suits the hardware better than linear-attention hybrids. The 131,072-token vocabulary was retrained on agent trajectories and code to cut token counts 16% (agent) / 23% (coding); native 1M context. BF16 release (573.2 GB index = 286.6B tensors vs the official 285B), Apache-2.0, full tech report arXiv 2611.22115. The README stresses it is not architecturally compatible with Xing4.0 — llama.cpp/KTransformers do not apply.",
+"sources": [
+"https://arxiv.org/abs/2611.22115",
+"https://huggingface.co/XingChen-AGI/Xing4.1-Preview",
+"https://huggingface.co/XingChen-AGI/Xing4.1-Preview/raw/main/config.json",
+"https://huggingface.co/XingChen-AGI/Xing4.1-Preview/raw/main/model.safetensors.index.json"
+],
+"confidence": "verified",
+"dense_first_layers": 3,
+"attn_modules": [
+{
+"kind": "dsaidx",
+"title": "DSA — sparse indexer (top-k token selection)",
+"p": {
+"iheads": 64,
+"idim": 128,
+"topk": 2048,
+"keynorm": "RMS",
+"note": "lightning indexer · top-2,048 per query",
+"cache": "one sparse pass over the 1M-token context"
+},
+"notes": [
+"DSA selects top-2,048 keys per query",
+"indexer: 64 heads × 128, RMS key-norm",
+"same sparse-attention recipe as DeepSeek V3.2"
+]
+},
+{
+"kind": "mla",
+"title": "MLA (all 45 layers)",
+"p": {
+"d": 4096,
+"nh": 128,
+"qlora": 1536,
+"kvlora": 512,
+"nope": 128,
+"rope": 64,
+"v": 128,
+"yarn": "YaRN ×32 (32K→1M)",
+"cache": "576 el/token · 45 attention layers"
+},
+"notes": [
+"3 dense layers (18,432) + 42 MoE layers",
+"256 experts top-8 + 1 shared · sigmoid routing",
+"wide-and-shallow: 45L at 4,096 hidden"
+]
+}
+],
+"attn_bullets": [
+"DSA selects top-2,048 keys per query — attention cost ≈ O(L·2048) at 1M context",
+"trained on 8,192 Ascend 910C with MindSpore; custom 131K agent/code vocabulary"
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",

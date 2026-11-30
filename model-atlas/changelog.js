@@ -1,6 +1,15 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-11-29 09:31",
+  "last_run": "2026-11-30 09:44",
   "entries": [
+    {
+        "date": "2026-11-30",
+        "added": [
+            "longcat-2-5",
+            "xing4-1-preview"
+        ],
+        "upgraded": [],
+        "note": "Added two frontier releases the sweeps had missed. Meituan LongCat-2.5 (1.6T/48B, verified): the LongCat-2.0 ScMoE backbone tensor-for-tensor (2,334 tensors per layer, identical per-layer layout) plus a 3.12B native visual stack — 32L/1280d ViT → 8-stage residual VQ (8 × 16,384 codes at 3,584-d) → eight 16,384 × 8,192 embedding tables and an 8,192-d bridge transformer, so images become discrete codes aligned with text in the same 163,840-vocab embedding space; 3-layer MTP, 1M context, MIT. China Telecom Xing4.1-Preview (285B/17B, verified): a wide-and-shallow 45L/4096d MLA+DSA design trained from scratch on 8,192 Ascend 910C with MindSpore — 3 dense + 42 MoE layers (256 experts top-8 + 1 shared), a retrained 131K agent/code vocabulary and native 1M context; the Nov-27 run skipped it as a 'stock DeepSeek-V3.2 config', but it is a distinct 285B model with its own tech report (arXiv 2611.22115), so it is added. Considered and skipped: no in-window releases (Nov 28-29 was empty; release boards confirm nothing qualifying landed ahead of re:Invent/GTC), MinimaLabs KLM-1.6-Chat (99M toy), AI45Research AgentDoG-Jev family (decision-router class), WebBrain-RingLoop-16B-A1.4B (looped-depth research derivative of Ring-mini-2.0, 9 likes), UDream-1.0-Base (2B hormone-gated research MoE, 2 likes), Kandinsky-ImageSR-2.0 (image super-resolution utility), internlm Sage-Med-Preview (medical VLM post-train), tencent Hy-Embodied-Apexio-1.0 (empty repo), plus the usual Inkling-2-Mini/GigaChat/Ling derivative churn. WATCH: Muse-Spark's repo listing now resolves (773 likes, 65 shards) but config.json still 401, so the ModelScope-verified tracked entry stands; Kimi-K3-Base and Prism-pro still 401; no Beam report; both partials (LLaDA2.2-flash, DeepSeek-V4-Flash-Vision-Exp) unchanged."
+    },
     {
         "date": "2026-11-29",
         "added": [
@@ -156,14 +165,6 @@ window.ATLAS_CHANGELOG = {
         "added": [],
         "upgraded": [],
         "note": "Checked — no changes. Discovery window Oct 20 10:25 → Oct 21 09:25 CST: likes7d top-40, trendingScore top-60, paged createdAt and a 35-org lastModified sweep found zero new qualifying open-weight releases — everything trending is already tracked (DeepSeek-V4.1-Flash-1017, MOSS-Image family, Hy-Memory, Ling-3.1-flash, LFM2.5-24B-A2B) or a derivative (LiquidAI's Oct 21 \"add drafter\" commit + DSpark/GGUF siblings — LFM2.5 config byte-identical to tracked; Hy-Memory-GGUF, MiniCPM-V 4.7 quants, EdenLive-Diffusers Wan-family repacks). The window's headline launches are API-only with no weights or architecture disclosure — Inception Mercury 3 (diffusion LLM, 1M ctx, 1,068 tok/s), Elorian Glimpse (visual scratch-space reasoning), Mistral Voxtral 3 (speech stack), MiniMax M3.1 Flash — all skipped per the open-weights rule; new WATCH item: MiniMax M3.1 Flash (428B/23B multimodal MoE, 1M ctx, API since Oct 19, open weights promised Oct 23 — recheck the MiniMaxAI org directly each run). WATCH: Muse-Spark / Mistral-Large-4 / Kimi-K3-Base / flux-3-klein still gated 401; reflection org has no Beam tech report or 1.1; Prism still flags-only. Partial rechecks: LLaDA2.2-flash README still discloses no activated-param number; V4-Flash-Vision-Exp config + index unchanged — both stay partial. 84 models unchanged, v41."
-    },
-    {
-        "date": "2026-10-20",
-        "added": [
-            "xiaomi-lens-0"
-        ],
-        "upgraded": [],
-        "note": "Added Xiaomi-Lens-0 (4.6B, Apache-2.0, verified): Xiaomi's grounded-reasoning MLLM on a Qwen3.5-4B hybrid backbone (24 Gated DeltaNet + 8 gated full-attention layers) that predicts pixel masks from its own visual latents — each <|mask|> token's hidden state plus vision-encoder patch features feed a 0.084B decoder, so mask supervision reaches the shared backbone with no extra segmentation encoder (arXiv 2610.23279; +5.6 pts over Qwen3.5 on RefCOCO splits). Skipped: VAST-AI EdenLive (real-time proxy-video rendering; its DiTs are stock WanTransformer3DModel configs — Wan2.1-14B/Wan2.2-5B family plus a DINOv3 control encoder, no new architecture or tech report), lodestones Kromoss (MOSS-Image-Base finetune), and a wave of DeepSeek-V4.1-Flash-1017 / flux-3-klein / MOSS-Image quants and repacks; WATCH items unchanged (Muse-Spark gate, ML4, Kimi-K3-Base, Prism flags-only)."
     }
 ]
 };
