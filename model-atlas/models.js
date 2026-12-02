@@ -6406,6 +6406,73 @@ window.MODELS = [
 ]
 },
 {
+"id": "duo-1-2",
+"name": "Duo 1.2 (Reciprocal World Model)",
+"org": "InclusionAI",
+"family": "Duo",
+"released": "2026-11",
+"license": "MiniMax H3 Community License (excludes local deployment in US/EU/UK/KR)",
+"modality": "video-gen",
+"decoder_type": "DiT (audio-video diffusion transformer)",
+"params_total_B": 73.2,
+"params_active_B": 73.2,
+"n_layers": 50,
+"d_model": 5376,
+"d_ff": 14336,
+"d_ff_moe": null,
+"n_heads": 56,
+"n_kv_heads": null,
+"head_dim": 128,
+"attention": "MHA",
+"attention_detail": "Two-module reciprocal world model — measured system total 73.2B = 33.14B Realization + 33.36B Intent + 0.70B deCFG LoRA + 2.60B video VAE + 0.15B audio VAE + 2.35B Qwen3-ASR recognizer + 0.92B forced aligner + 0.02B intent adapter. Realization is a 50-layer / 5,376-d single-stream joint audio-video diffusion transformer initialized from MiniMax-H3 Ref2VA: 56 heads x 128 = 7,168 inner dim, per-head QK-RMSNorm, SwiGLU 14,336, per-modality AdaLN (6 modulation vectors per stream, 96,768-wide), 2 text-refiner blocks, 3D MM-RoPE, 24-channel video latents (patch 1x2x2) and 32-channel audio latents, plus a rank-128 (= 2 x 64 conditional / unconditional) deCFG LoRA over 6 modules of all 50 blocks. Intent is a Qwen3-VL-32B backbone (64 layers / 5,120-d, 64 Q / 8 KV x 128, FFN 25,600, vocab 151,936, 262,144-token context, 27L x 1,152 ViT with 2x2 merge and deepstack taps at layers 8/16/24) carrying an r=8, alpha=16 LoRA on q/k/v/o/lm_head and four duplex control tokens; it emits a speak token plus text or a wait token once per 708-ms chunk (17 frames at 24 fps, mapped to 5 video + 29 audio latent frames), and its layer-50 hidden states are projected to the Realization width as the chunk intent states. Module-specific attention masks keep every chunk causal: noisy assistant media see only completed clean history plus their own chunk's intent states, never future chunks.",
+"n_experts": null,
+"active_experts": null,
+"shared_experts": null,
+"vocab_size": null,
+"context_length": null,
+"norm": "AdaLN",
+"norm_placement": "pre",
+"pos_encoding": "3D MM-RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": null,
+"notes": "Ant Group inclusionAI full-duplex audio-visual world model (arXiv 2611.15131; paper Nov 11, weights Nov 12-13 2026, Duo 1.2 quality refresh in the same repos, v2 promised). The Reciprocal World Model framing splits cognition from expression: Intent is an autoregressive Qwen3-VL-32B policy that decides each 708-ms chunk whether to speak or wait, Realization is a MiniMax-H3-Ref2VA diffusion transformer that generates stereo audio and video jointly in the latent space, and the two are synchronized on one chunk timeline. Trained with dual rollout distillation on self-generated intent tokens and synthesized media histories to close the train/inference gap; 50 Euler steps at flow shift 1.0 (the v1.0 distilled sibling runs 4 steps at shift 5.0). This is a research preview of spontaneous conversation with interruptions, not a general text-to-video model; the 1.2 bundle is 153.5 GB (BF16 backbones, F32 codecs and deCFG LoRA) shipped as an HF-format backbone plus a DCP realization shard, Intent adapter, video/audio VAE, Qwen3-ASR recognizer and forced aligner. Weights were initialized from MiniMax-H3, so the H3 Community License and its excluded territories apply. Siblings Duo-1.0-causal-base / -distill / -distill-quant are the v1.0 release.",
+"sources": [
+"https://arxiv.org/abs/2611.15131",
+"https://github.com/inclusionAI/Duo",
+"https://github.com/inclusionAI/Duo/blob/main/docs/architecture.md",
+"https://huggingface.co/inclusionAI/Duo-1.2-causal-base",
+"https://huggingface.co/inclusionAI/Duo-1.2-causal-base/resolve/main/realization/complete.json",
+"https://huggingface.co/inclusionAI/Duo-1.2-causal-base/resolve/main/intent/config.json",
+"https://huggingface.co/inclusionAI/Duo-1.2-causal-base/resolve/main/realization/backbone/config.json"
+],
+"confidence": "verified",
+"param_check_exempt": "multi-stack (Realization 33.14B + Intent 33.36B + codecs 2.75B + speech 3.27B + deCFG LoRA 0.70B measured from safetensors headers)",
+"attn_modules": [
+{
+"kind": "gqa",
+"title": "Intent block (×64 — Qwen3-VL-32B duplex policy)",
+"p": {
+"d": 5120,
+"nq": 64,
+"nkv": 8,
+"dh": 128,
+"rope": "3D MRoPE (t,h,w) · θ 5e6",
+"qknorm": "per-head QK-RMSNorm",
+"cache": "on — autoregressive, 262,144-token context"
+},
+"notes": [
+"Qwen3-VL-32B backbone · ViT 27L×1152 · patch 16",
+"LoRA r8 · q,k,v,o + lm_head (21M)",
+"tokens: blank / speak / wait / chunk_708",
+"emits speak or wait every 708 ms",
+"layer-50 states → 5,376-d intent states",
+"user input visible only through chunk k−1"
+]
+}
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",

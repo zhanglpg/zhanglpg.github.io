@@ -1,6 +1,14 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-11-30 09:44",
+  "last_run": "2026-12-01 09:37",
   "entries": [
+    {
+        "date": "2026-12-01",
+        "added": [
+            "duo-1-2"
+        ],
+        "upgraded": [],
+        "note": "Added Ant Group inclusionAI's Duo 1.2, a full-duplex audio-visual Reciprocal World Model the 2.5 weeks of sweeps had missed: Intent is a Qwen3-VL-32B autoregressive policy (64L/5120d, 64Q/8KV, 151,936 vocab, 256K ctx, r8 LoRA + blank/speak/wait/chunk control tokens) that decides once per 708-ms chunk whether to speak or wait, and Realization is a MiniMax-H3-Ref2VA 50L/5376d joint audio-video DiT (56 x 128, AdaLN x6 per stream, 24-ch video + 32-ch audio latents) driven by the intent's layer-50 states under chunk-causal masks; the two modules are synchronized on one 17-frame chunk clock and trained with dual rollout distillation. Verified from the arXiv report (2611.15131), the GitHub architecture contract and per-component safetensors censuses — 73.2B measured total (33.14B Realization + 33.36B Intent + 0.70B deCFG LoRA + 2.60B video VAE + 0.15B audio VAE + 2.35B Qwen3-ASR + 0.92B aligner), 153.5 GB bundle. Considered and skipped: OpenMOSS-Team ETA0-preview-27B (stated Qwen3.8-27B finetune, stock Qwen3_5ForConditionalGeneration, robotics VLA, no arch docs), FunAudioLLM Qwen-Audio-3.1-Jev + Tiny (JevForAudioDecision feature-extraction/decision class, cc-by-nc-sa), RightNowAI duplex-v0 (79 likes, full-duplex speech-to-speech — audio modality out of atlas scope), inclusionAI ZwZ2-27B-Qwen3.8 (GRPO VQA finetune of tracked Qwen3.8-27B), tencent OmniEVIE-4B (Qwen3.5-4B retrieval encoder), ai-sage GigaChat4-37B-A4B/708B GGUF churn, allenai olmicro-2.7b/1.4b (small dense, no arch novelty), kandinskylab KVAE-Audio-Stereo (audio codec), baidu ERNIE-5.5-Flash-Preview (post-train of tracked base), plus the usual Inkling-2-Mini/MiniMax-H3 quant, LoRA, merge and abliteration churn. WATCH: Muse-Spark, Kimi-K3-Base and Prism-pro configs still 401 (tracked entries stand); reflection org has no Beam 1.1 or tech report; both partials (LLaDA2.2-flash mod Oct 14, DeepSeek-V4-Flash-Vision-Exp mod Sep 1) unchanged."
+    },
     {
         "date": "2026-11-30",
         "added": [
@@ -159,12 +167,6 @@ window.ATLAS_CHANGELOG = {
         ],
         "upgraded": [],
         "note": "Added three verified MoEs: Recursive Flint (39.8B/2.5B coding-agent MoE — 35 sliding-window + 14 full-NoPE GQA layers, learned per-head softmax sinks, 256 experts top-6 + shared; measured 39.79B from the BF16 index), KRAFTON Raon-1 mini (28.8B/4.3B preview — Raon Delta Attention decouples KDA's erase/write gates in an 18+7 RDA/gated-MLA hybrid with zero positional encoding, Raon-mHC 4-stream residuals replace DeepSeek mHC's Sinkhorn projection with a static Helmert chart), and MiniMax-M3.1-Flash (428B/23B — the Oct-23 open-weights drop we were watching: same M3 stack but MiniMax Sparse Attention now covers ALL 60 layers (no dense warm-up), RoPE θ 5M→10M, DSpark draft head replaces MTP, MXFP8/NVFP4 quantization-aware release). Skipped: Muse Spark Open 816B-A42B was already staged in the repo from yesterday's session and is committed with this run; Sage-A1.5 / Ornith-1.5-122B (stock Qwen3.5-MoE configs), Spark-X2.6-4B (README says architecture identical to X2.5, previously skipped as minor-org dense 4B), Nemotron-3.5-Super-VL (tri-block Mamba/MoE/GQA stack still un-mappable to the schema), Fibo-2.0 (gated README 401, FLUX.2-VAE image stack), drama-3/tyger (speech). WATCH unchanged: Mistral-Large-4 (ETA Oct 31), Kimi-K3-Base, flux-3-klein, LTX-2.5 all still 401."
-    },
-    {
-        "date": "2026-10-21",
-        "added": [],
-        "upgraded": [],
-        "note": "Checked — no changes. Discovery window Oct 20 10:25 → Oct 21 09:25 CST: likes7d top-40, trendingScore top-60, paged createdAt and a 35-org lastModified sweep found zero new qualifying open-weight releases — everything trending is already tracked (DeepSeek-V4.1-Flash-1017, MOSS-Image family, Hy-Memory, Ling-3.1-flash, LFM2.5-24B-A2B) or a derivative (LiquidAI's Oct 21 \"add drafter\" commit + DSpark/GGUF siblings — LFM2.5 config byte-identical to tracked; Hy-Memory-GGUF, MiniCPM-V 4.7 quants, EdenLive-Diffusers Wan-family repacks). The window's headline launches are API-only with no weights or architecture disclosure — Inception Mercury 3 (diffusion LLM, 1M ctx, 1,068 tok/s), Elorian Glimpse (visual scratch-space reasoning), Mistral Voxtral 3 (speech stack), MiniMax M3.1 Flash — all skipped per the open-weights rule; new WATCH item: MiniMax M3.1 Flash (428B/23B multimodal MoE, 1M ctx, API since Oct 19, open weights promised Oct 23 — recheck the MiniMaxAI org directly each run). WATCH: Muse-Spark / Mistral-Large-4 / Kimi-K3-Base / flux-3-klein still gated 401; reflection org has no Beam tech report or 1.1; Prism still flags-only. Partial rechecks: LLaDA2.2-flash README still discloses no activated-param number; V4-Flash-Vision-Exp config + index unchanged — both stay partial. 84 models unchanged, v41."
     }
 ]
 };
