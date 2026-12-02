@@ -1,6 +1,15 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-12-01 09:37",
+  "last_run": "2026-12-02 09:36",
   "entries": [
+    {
+        "date": "2026-12-02",
+        "added": [
+            "amazon-ergo",
+            "infix-v1-base"
+        ],
+        "upgraded": [],
+        "note": "Added two verified frontier MoEs: Amazon FMR's Ergo (1.1T/55B text coding-agent model — 64 layers at 8,192-d, 48 sliding-window GQA layers (window 512, RoPE) plus 16 global NoPE layers, 256 routed experts top-8 + 1 shared with ReLU² expert MLPs and per-expert output RMSNorm, fused QKV + per-head QK-RMSNorm, sigmoid router with aux-loss-free bias and √8 scaling, learned per-dimension residual gates on both sublayers, 262,144-token vocab, 1M context; BF16/MXFP8/MXFP4 weights, index 2.2157 TB BF16 = 1,107.8B) and InfiX AI's InfiX-V1-base (209.6B/14.4B — 42 layers, 30 SWA + 12 FA in ten 3:1 blocks with deliberately enlarged SWA heads (80Q/8KV×192 vs 64Q/4KV×128) and a learnable per-head attention sink, 288 experts top-13 + 1 shared, first layer dense, 13.36T tokens, 262K ctx, MIT; trained with PACE — InfiGrow grows width and depth in four steps, InfiCoScale co-scales data, InfiEPFlow balances expert-parallel communication). Considered and skipped: baidu/Unlimited-SVG (803 likes, but a DeepSeek-OCR-derived 0.5B-active image-to-SVG converter with no new architecture), RWKV7-G1m dated 1.5B–13.3B checkpoints (no architecture docs, ≤2 likes), caveman-so/caveling-2-mini and the usual Inkling-2-Mini / Ergo abliteration, LoRA, GGUF and merge churn, Ling-3.2-air and SenseNova-Loop-9B (re-confirmed same recipe as their tracked/preview parents), Granite-Docling v2, Qwen-Audio-3.1-Jev, Mistral-Multimodal-Embed and DR-Tulu2-4B (document/audio/embedding/small-research classes), GigaChat4 708B and ERNIE-5.5-Flash-Preview (already tracked or post-trains of tracked bases). WATCH: Muse-Spark, Kimi-K3-Base and Prism-pro configs still 401; reflection org has no Beam 1.1/tech report; both partials (LLaDA2.2-flash, DeepSeek-V4-Flash-Vision-Exp) unchanged."
+    },
     {
         "date": "2026-12-01",
         "added": [
@@ -157,16 +166,6 @@ window.ATLAS_CHANGELOG = {
         ],
         "upgraded": [],
         "note": "Added Tencent Hunyuan Hy-Nomas (8.6B, Apache-2.0, verified) — an open interactive world-generation model that grows a persistent video world one segment at a time via segment-autoregressive diffusion: 54 double-stream MMDiT blocks (2048-d, 16 heads × 128, GELU-tanh MLP 8192) with segment-wise causal joint attention and a persistent KV cache, per-block camera cross-attention over 4×4 extrinsics, keyboard-action conditioning modules (242M), and a fine-tuned PixelUMM decoder (7.89B) over DCAE-V f32t4c32 latents; the distilled DiT measures 8.55B from its FP32 checkpoint and the weights landed Oct 23, hours after the last run. Skipped: internlm/Atria-Dawn full release (config.json byte-identical to tracked GLM-5.2 — a post-train of a tracked model, same call as the Sep-15 Preview skip), tencent/WeVisOne-VL (Qwen3-VL-4B perception finetune + 9.6M pixel head, no report), HuggingFaceBio Carbon-X (Qwen3-14B DNA finetune), Ling-3.0-UBTree tree-speculative drafters, granite-switch GGUFs, Xiaomi-OCR-0 (docs-only touch), Nemotron utility churn. WATCH unchanged: Mistral Large 4 (no HF repo; weights ETA Oct 27), Kimi-K3-Base / flux-3-image-klein / LTX-2.5 still gated 401, FrancisRing/Prism flags-only, no Beam tech report. Partial rechecks: LLaDA2.2-flash (README unchanged since Oct 14, active params still undisclosed) and DeepSeek-V4-Flash-Vision-Exp (unchanged Sep 1) both stay partial. 89 models, v43."
-    },
-    {
-        "date": "2026-10-23",
-        "added": [
-            "recursive-flint",
-            "raon-1-mini",
-            "minimax-m3-1-flash"
-        ],
-        "upgraded": [],
-        "note": "Added three verified MoEs: Recursive Flint (39.8B/2.5B coding-agent MoE — 35 sliding-window + 14 full-NoPE GQA layers, learned per-head softmax sinks, 256 experts top-6 + shared; measured 39.79B from the BF16 index), KRAFTON Raon-1 mini (28.8B/4.3B preview — Raon Delta Attention decouples KDA's erase/write gates in an 18+7 RDA/gated-MLA hybrid with zero positional encoding, Raon-mHC 4-stream residuals replace DeepSeek mHC's Sinkhorn projection with a static Helmert chart), and MiniMax-M3.1-Flash (428B/23B — the Oct-23 open-weights drop we were watching: same M3 stack but MiniMax Sparse Attention now covers ALL 60 layers (no dense warm-up), RoPE θ 5M→10M, DSpark draft head replaces MTP, MXFP8/NVFP4 quantization-aware release). Skipped: Muse Spark Open 816B-A42B was already staged in the repo from yesterday's session and is committed with this run; Sage-A1.5 / Ornith-1.5-122B (stock Qwen3.5-MoE configs), Spark-X2.6-4B (README says architecture identical to X2.5, previously skipped as minor-org dense 4B), Nemotron-3.5-Super-VL (tri-block Mamba/MoE/GQA stack still un-mappable to the schema), Fibo-2.0 (gated README 401, FLUX.2-VAE image stack), drama-3/tyger (speech). WATCH unchanged: Mistral-Large-4 (ETA Oct 31), Kimi-K3-Base, flux-3-klein, LTX-2.5 all still 401."
     }
 ]
 };

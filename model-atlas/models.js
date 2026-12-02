@@ -6473,6 +6473,211 @@ window.MODELS = [
 ]
 },
 {
+"id": "amazon-ergo",
+"name": "Amazon Ergo",
+"org": "Amazon",
+"family": "Ergo",
+"released": "2026-12",
+"license": "Amazon Ergo Open-Weights License",
+"modality": "text",
+"decoder_type": "MoE",
+"params_total_B": 1100,
+"params_active_B": 55,
+"n_layers": 64,
+"d_model": 8192,
+"d_ff": 32768,
+"d_ff_moe": 4096,
+"n_heads": 64,
+"n_kv_heads": 8,
+"head_dim": 128,
+"attention": "hybrid",
+"attention_detail": "48 sliding-window GQA layers (window 512, RoPE theta 1M) with every 4th layer global: 16 full-context GQA layers that use no position embeddings at layers 4/8/.../64 (global_attention_every_n_layers counts from 1, so the last layer is global). All layers: fused QKV (64 Q / 8 KV x 128), per-head QK-RMSNorm, standard softmax, no attention sink. Each sublayer is pre-normed, post-normed, then added back through a learned per-dimension residual gate (branch gate sigmoid(w); residual gate sqrt(1+g)*exp(-softplus(w)/2)) rather than a plain residual add.",
+"attention_split": {
+"parts": [
+{
+"name": "Sliding GQA",
+"n": 48,
+"type": "sliding",
+"sub": "win 512 · RoPE"
+},
+{
+"name": "Global GQA",
+"n": 16,
+"type": "global",
+"sub": "NoPE · full ctx"
+}
+],
+"pattern": "sssgsssgsssgsssgsssgsssgsssgsssgsssgsssgsssgsssgsssgsssgsssgsssg",
+"pattern_map": {
+"s": "sliding",
+"g": "global"
+}
+},
+"n_experts": 256,
+"active_experts": 8,
+"shared_experts": 1,
+"vocab_size": 262144,
+"context_length": 1048576,
+"norm": "RMSNorm (sandwich)",
+"norm_placement": "pre",
+"pos_encoding": "RoPE + NoPE",
+"activation": "ReLU² (relu2)",
+"tie_embeddings": false,
+"vision": null,
+"notes": "Amazon Frontier Model Research's first open-weights frontier model (launch blog Dec 1 2026; BF16/MXFP8 repos Nov 27, MXFP4 repo Nov 23): a text-only coding/agentic MoE with 1.1T total and 55B active parameters, 64 layers, a 262,144-token vocabulary and a 1M-token context (128K max output). 48 sliding-window layers (window 512, RoPE) alternate with 16 global NoPE layers; the MoE uses 256 routed experts top-8 plus one 8,192-wide shared expert, ReLU-squared expert MLPs with a per-expert output RMSNorm, a sigmoid router with e_score_correction_bias and routed scaling sqrt(8) (aux-loss-free balancing), fused QKV with per-head QK-RMSNorm, and a learned per-dimension residual gate on both sublayers. Index metadata gives 2.2157 TB BF16 = 1,107.8B params. Released BF16 (2.22 TB), MXFP8 (1.17 TB) and MXFP4 (626 GB); Amazon Ergo Open-Weights License; evaluated under Amazon's Frontier Model Safety Framework.",
+"sources": [
+"https://www.aboutamazon.com/amazon-ergo",
+"https://huggingface.co/Amazon-FMR/Ergo-bf16",
+"https://huggingface.co/Amazon-FMR/Ergo-bf16/raw/main/config.json",
+"https://huggingface.co/Amazon-FMR/Ergo-bf16/raw/main/model.safetensors.index.json",
+"https://raw.githubusercontent.com/huggingface/transformers/main/src/transformers/models/ergo/configuration_ergo.py",
+"https://raw.githubusercontent.com/huggingface/transformers/main/src/transformers/models/ergo/modeling_ergo.py"
+],
+"confidence": "verified",
+"dense_first_layers": 1,
+"attn_modules": [
+{
+"kind": "swa",
+"title": "48 sliding + 16 global GQA layers — RoPE locally, NoPE globally",
+"p": {
+"variants": [
+{
+"n": 48,
+"name": "sliding GQA",
+"type": "sliding",
+"span": "win",
+"frac": 0.25,
+"spanLabel": "window 512",
+"sub1": "64Q / 8KV × 128 · RoPE theta 1M",
+"sub2": "per-head QK-RMSNorm"
+},
+{
+"n": 16,
+"name": "global GQA",
+"type": "global",
+"span": "full",
+"spanLabel": "full 1M",
+"sub1": "64Q / 8KV × 128 · NoPE",
+"sub2": "every 4th layer (4, 8, … 64)"
+}
+],
+"common": [
+"fused QKV → split 64 Q / 8 KV / 8 KV",
+"learned per-dim residual gate on both sublayers",
+"sandwich RMSNorm: pre + post on attention and FFN"
+],
+"cache": "sliding: 512 tokens × 8 KV heads · global: unbounded 8 KV heads"
+},
+"notes": [
+"No attention sink",
+"σ(w) branch gate · √(1+g)·e^(−softplus(w)/2) skip gate"
+]
+}
+]
+},
+{
+"id": "infix-v1-base",
+"name": "InfiX-V1-base",
+"org": "InfiX AI",
+"family": "InfiX",
+"released": "2026-11",
+"license": "MIT",
+"modality": "text",
+"decoder_type": "MoE",
+"params_total_B": 209.6,
+"params_active_B": 14.4,
+"n_layers": 42,
+"d_model": 4096,
+"d_ff": 15488,
+"d_ff_moe": 1408,
+"n_heads": 64,
+"n_kv_heads": 4,
+"head_dim": 128,
+"attention": "hybrid",
+"attention_detail": "Ten 3:1 hybrid blocks — three sliding-window GQA layers then one full-attention GQA layer — plus a final full-attention layer: 30 SWA + 12 FA. FA layers are 64 Q / 4 KV x 128; SWA layers are deliberately enlarged to 80 Q / 8 KV with head_dim 192 (v 128), and the report's ablation shows this closes the gap to a full-attention baseline. Partial RoPE on the first 64 dims (0.5 of FA heads, 0.334 of SWA heads; theta 10M FA / 50K SWA), per-head QK-RMSNorm, learnable per-head attention sink added only to the softmax denominator (gpt-oss style), learnable softmax, window 512.",
+"attention_split": {
+"parts": [
+{
+"name": "SWA GQA",
+"n": 30,
+"type": "sliding",
+"sub": "win 512 · 8KV"
+},
+{
+"name": "Full GQA",
+"n": 12,
+"type": "global",
+"sub": "full · sink"
+}
+],
+"pattern": "fsssfsssfsssfsssfsssfsssfsssfsssfsssfsssff",
+"pattern_map": {
+"s": "sliding",
+"f": "global"
+}
+},
+"n_experts": 288,
+"active_experts": 13,
+"shared_experts": 1,
+"vocab_size": 129280,
+"context_length": 262144,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "partial RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": null,
+"notes": "InfiX AI's 209.6B/14.4B base model (repo Nov 20 2026, tech report in-repo), pre-trained on 13.36T tokens with PACE: InfiGrow grows the model in four steps (width: more and hotter experts, top-k up; depth: stacked layers preserving the 3:1 SWA/FA interleave), InfiCoScale co-scales data difficulty and diversity per stage, and InfiEPFlow is a communication-aware expert-parallel load balancer. Final shape: 42 layers, 288 routed experts top-13 plus 1 shared expert (1,408-d each), first layer dense (15,488-d FFN), 262,144-token vocabulary, 262K context. Every layer carries a learnable attention sink; late layers clamp SwiGLU to +/-16 (swiglu_limits). Index metadata 421.3 GB BF16 = 210.7B incl. embeddings (209.6B without). The tech report describes a 5-layer DFlash2 drafter (7-token blocks, top-16 selector, 1,024-position context) for speculative decoding; it is not in the released safetensors index. MIT; base checkpoint for continued pre-training/post-training.",
+"sources": [
+"https://huggingface.co/InfiX-ai/InfiX-V1-base/resolve/main/InfiX_V1_Tech_Report.pdf",
+"https://huggingface.co/InfiX-ai/InfiX-V1-base",
+"https://huggingface.co/InfiX-ai/InfiX-V1-base/raw/main/config.json",
+"https://huggingface.co/InfiX-ai/InfiX-V1-base/raw/main/model.safetensors.index.json"
+],
+"confidence": "verified",
+"dense_first_layers": 1,
+"attn_modules": [
+{
+"kind": "swa",
+"title": "30 SWA + 12 full GQA — enlarged SWA heads, learnable sinks",
+"p": {
+"sink": true,
+"variants": [
+{
+"n": 30,
+"name": "SWA GQA",
+"type": "sliding",
+"span": "win",
+"frac": 0.25,
+"spanLabel": "window 512",
+"sub1": "80Q / 8KV × 192 (v 128)",
+"sub2": "partial RoPE 0.334 · theta 50K"
+},
+{
+"n": 12,
+"name": "full GQA",
+"type": "global",
+"span": "full",
+"spanLabel": "full 262K",
+"sub1": "64Q / 4KV × 128",
+"sub2": "partial RoPE 0.5 · theta 10M"
+}
+],
+"common": [
+"learnable per-head sink added to softmax denominator",
+"per-head QK-RMSNorm · learnable softmax",
+"10 × (3 SWA + 1 FA) blocks, plus a final FA layer"
+],
+"cache": "SWA: 512 tokens × 8 KV heads · FA: unbounded 4 KV heads"
+},
+"notes": [
+"SWA heads enlarged per ablation to close the full-attn gap",
+"sink = virtual token with learnt logit"
+]
+}
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",
