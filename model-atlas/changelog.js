@@ -1,6 +1,26 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-12-02 09:36",
+  "last_run": "2026-12-04 09:32",
   "entries": [
+    {
+        "date": "2026-12-04",
+        "added": [
+            "minicpm5-15b-a2-5b",
+            "molmo3-8b"
+        ],
+        "upgraded": [
+            "kolibri-1-1",
+            "kolibri-1"
+        ],
+        "note": "Added MiniCPM5 15B-A2.5B (OpenBMB's on-device flagship, uploaded Nov 18 but missed during the Nov 8-27 cron outage: 160 fine-grained experts top-16 with 512-wide expert FFNs, gated GQA with only 2 KV heads, one dense layer, 512K context, 15.00B measured) and Molmo3-8B (Ai2's fully open spatial/3D VLM: a stock Qwen3-8B decoder on a retrained SigLIP 2 so400m tower through a 9-position pooling adapter, plus pointing/subpatch heads and a 2-step mask-diffusion segmentation decoder; 8.70B all-FP32). Upgraded the two Aleph Alpha entries to their public names, Bienenelfe 1 and Bienenelfe 1.1, after the vendor renamed the HF repos - Aleph-Alpha/Kolibri-1 and -1.1 now 307-redirect to Bienenelfe-1/-1.1 at the same commit. Considered and skipped: MiniMax-M4 (2.74T/66B with MSA2 sparse attention and MFlashKV SSD offload, but weights are only promised - no HF repo yet, so it becomes a WATCH item), Lumine2 and MolmoWeb2 (agent post-trains of tracked VLMs), the community recurrent-depth loop adapters on frozen Qwen3.8-Flash-Next and DeepSeek-V4.1-Flash (268 MB add-ons, base weights unchanged), medgemma-2 (medical finetunes), microsoft Aion-1.0 2.3B (Windows OS SLM, previously adjudicated), LiquidAI LFM3-Audio, tencent Hy-Embodied-Apexio and the MiniCPM5 Base/Midtrain/SFT/GGUF/DSpark derivatives."
+    },
+    {
+        "date": "2026-12-03",
+        "added": [
+            "eka-1"
+        ],
+        "upgraded": [],
+        "note": "Added Soket AI's EKA-1 (26.3B total / 3.6B active, Apache-2.0, IndiaAI Mission-funded): RASLNet alternates single-purpose blocks instead of fusing mixer+FFN, so 52 layers hold 23 Mamba-2 mixers, 23 MoE-only FFN layers and just 6 MLA layers; LatentMoE runs 128 routed experts top-6 inside a 1,344-d latent plus one 3,712-d shared expert, with a 256K Indic-tuned Unigram vocab and one MTP layer. Measured 26,300,483,392 params from the BF16 safetensors header. Considered and skipped: Lumine2 (Qwen3.5-9B game-agent post-train, stock arch), Flint 1.1 (same base as tracked Flint, post-train only), ByteDance GenFirst (training-method paper on stock SiT/MMDiT backbones), GLM-5.4 (API-only; weights promised after safety hardening, no HF repo), Kandinsky-ImageSR-2.0 (super-resolution class), Nemotron-3.5-Transcribe (ASR), Embla 1.1 (README's layer-pass count conflicts with its config; 4-bit-only MLX)."
+    },
     {
         "date": "2026-12-02",
         "added": [
@@ -150,22 +170,6 @@ window.ATLAS_CHANGELOG = {
         ],
         "upgraded": [],
         "note": "Added two verified entries. FLUX.3 Image Klein (BFL, 5.6B, FLUX Kommunity License) — the long-gated WATCH item became archable without the gate: BFL's public reference implementation (src/flux3/dit.py) plus diffusers' Flux3Transformer2DModel give the exact architecture (3072-d, 24 heads × 128, 5 per-mode stages × 3 modes with separate weights, then 28 joint single-stream blocks over [image; image_cond; text], 4-axis RoPE θ10000, Qwen3-VL-4B 8-layer stacked 20480-d text tokens), and the open ml-resources BF16 repack measured 5,548,681,984 params (Base 5,538,458,368; the delta is exactly the flow-map ref_time_in embedder) — my analytic block reconstruction matches both to the parameter. MemT-1.0-Flash (MemTensor, 288B/17B, MIT, arXiv 2610.26825) — a memory foundation model: DeepSeek-V4-Flash backbone (config-identical 21 CSA + 20 HCA + 2 SW) plus Native Memory Blocks in 20 layers, where a grouped-KV low-rank memory attention (64 heads × 512, gated RMSNorm softcap 2.0) reads a constant-size fp32 state that a stable GDN-2 updates token-level at each turn end — 336M state elements ≈ 66× smaller than a full KV cache at 128K. Skipped: Nanbeige4.3-33B (stock Llama dense teacher, minor org), GrootTeam Groot family (post-trains of tracked Qwen3.8-Flash-Next / GLM-5.3-Flash / DeepSeek-V4.1-Flash-1017), MemT-1.0-Nano (Qwen3.6-35B-A3B finetune sibling), briaai Fibo-2.0-edit-turbo (gated 401 + same-arch distillation of tracked fibo-2-0), tencent WeVisOne-VL-2B (Qwen3-VL perception finetune), Ling-3.1-flash/Realtime-Venus/Hy-Nomas Oct-25 touches (MTP fix / heartbeat Zarr data / download-counter file), GGUF-quant churn. WATCH unchanged: Mistral Large 4 (still no HF repo, ETA end-Oct), Kimi-K3-Base / flux-3 root / LTX-2.5 gated 401, no Beam tech report, Muse-Spark gate unchanged. Partial rechecks: LLaDA2.2-flash (Oct 14) and DeepSeek-V4-Flash-Vision-Exp (Sep 1) unchanged — stay partial. 92 models, v45."
-    },
-    {
-        "date": "2026-10-25",
-        "added": [
-            "fibo-2-0"
-        ],
-        "upgraded": [],
-        "note": "Added BRIA Fibo 2.0 (8.13B, CC BY-NC 4.0, verified) — the #1 open-weights image-editing model on Artificial Analysis (Oct 20, 2026), unifying text-to-image and instruction editing in one 44-block single-stream flow-matching DiT (3584-d, 28 heads × 128, Z-Image block lineage) over FLUX.2 VAE latents. Its conditioning is the story: Qwen3-VL-4B prompts compress through a 2-layer Perceiver resampler into 256–512 'gist' tokens (count scales with prompt length, bounding cost for 1,000+-word structured VGL JSON captions), while six 3-layer Qwen3-VL bundles additionally feed five injection blocks (6/14/22/30/38) through zero-init tanh-gated cross-attention. Skipped as previously assessed or derivative: Sage-A1.5 / Ornith-1.5-122B (stock Qwen3.5-MoE agentic finetunes), Spark-X2.6-4B (same arch as X2.5, post-training refresh), Hy-Nomas-Diffusers (repack of tracked hy-nomas), FastH3-Omni-Comfy (MiniMax-H3 distill repack), Kromoss (MOSS-Image finetune), Nemotron-3.5-Bolt churn, Realtime-Venus Oct-24 touches (heartbeat data blocks, not weights), turion-extract-alpha (Gemma-4 LoRA extraction adapter). WATCH unchanged: Mistral Large 4 (all guessed names 401, ETA ~Oct 27–31), Kimi-K3-Base / flux-3-klein / LTX-2.5 still gated 401, FrancisRing/Prism flags-only since Oct 6, no Beam tech report/1.1, Muse-Spark-Open HF gate unchanged (already in atlas via ModelScope). Partial rechecks: LLaDA2.2-flash (unchanged Oct 14) and DeepSeek-V4-Flash-Vision-Exp (unchanged Sep 1) stay partial. 90 models, v44."
-    },
-    {
-        "date": "2026-10-24",
-        "added": [
-            "hy-nomas"
-        ],
-        "upgraded": [],
-        "note": "Added Tencent Hunyuan Hy-Nomas (8.6B, Apache-2.0, verified) — an open interactive world-generation model that grows a persistent video world one segment at a time via segment-autoregressive diffusion: 54 double-stream MMDiT blocks (2048-d, 16 heads × 128, GELU-tanh MLP 8192) with segment-wise causal joint attention and a persistent KV cache, per-block camera cross-attention over 4×4 extrinsics, keyboard-action conditioning modules (242M), and a fine-tuned PixelUMM decoder (7.89B) over DCAE-V f32t4c32 latents; the distilled DiT measures 8.55B from its FP32 checkpoint and the weights landed Oct 23, hours after the last run. Skipped: internlm/Atria-Dawn full release (config.json byte-identical to tracked GLM-5.2 — a post-train of a tracked model, same call as the Sep-15 Preview skip), tencent/WeVisOne-VL (Qwen3-VL-4B perception finetune + 9.6M pixel head, no report), HuggingFaceBio Carbon-X (Qwen3-14B DNA finetune), Ling-3.0-UBTree tree-speculative drafters, granite-switch GGUFs, Xiaomi-OCR-0 (docs-only touch), Nemotron utility churn. WATCH unchanged: Mistral Large 4 (no HF repo; weights ETA Oct 27), Kimi-K3-Base / flux-3-image-klein / LTX-2.5 still gated 401, FrancisRing/Prism flags-only, no Beam tech report. Partial rechecks: LLaDA2.2-flash (README unchanged since Oct 14, active params still undisclosed) and DeepSeek-V4-Flash-Vision-Exp (unchanged Sep 1) both stay partial. 89 models, v43."
     }
 ]
 };
