@@ -1,6 +1,21 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-12-04 09:32",
+  "last_run": "2026-12-06 09:30",
   "entries": [
+    {
+        "date": "2026-12-06",
+        "added": [],
+        "upgraded": [],
+        "note": "Deployed the Dec-5 run's finished-but-uncommitted artifacts — Qwen4-35B-A3B and FLUNG 8B — after re-running every mandatory check and shortening one split-diagram sub-label that overflowed its box (16Q/2KV × 256); the atlas is live at 121 models, v62. Today's sweep (Dec 5 09:31 → Dec 6 09:23 CST, plus a 15,000-repo createdAt backfill to Dec 2, unfiltered likes7d/trending, a 58-org lastModified pass and both release boards) found no new archivable release: Qwen4-35B-A3B-FP8, the Qwen4 finetunes/Looped/NGram-memory checkpoints, Molmo3-4B (sibling of the tracked 8B), Microsoft Sico-GUI (Qwen3.5 GUI-agent finetunes), medgemma-2, WeMM-Decision, LemonDecider, ETA0-preview-1204, SenseNova-RoboRSI, amazon Chronos-3, allenai vernier, NVIDIA Nemotron-Labs-Sigma distills (Oct/Nov continuous-diffusion LM family, out of window) and Kandinsky-ImageSR derivatives were all skipped. WATCH unchanged: Kimi-K3-Base, Muse-Spark-Open and Prism-pro still 401; both partial entries unchanged."
+    },
+    {
+        "date": "2026-12-05",
+        "added": [
+            "qwen4-35b-a3b",
+            "flung-8b"
+        ],
+        "upgraded": [],
+        "note": "Added Qwen4-35B-A3B, the first open Qwen4 model: 35B total / 3B active (plus a 20B n-gram table and 2B MTP, so the BF16 index measures 56.82B) on 40 layers of 10x[3 Gated DeltaNet + 1 QSA sparse], 256 experts top-8 + 1 shared with 512-wide expert FFNs, rank-256 gated residuals, native 1M context, Apache-2.0. Added FLUNG 8B, Black Forest Labs' first language model: a FLUX-style flow-matching text transformer that denoises 128-token blocks in parallel over 64 steps with self-conditioning and flow-map jumps (7.9B excluding embeddings, 9.03B measured BF16, CC BY-NC, arXiv 2612.06003). This run also recovered and deployed the Dec-3/Dec-4 artifacts that had been built but never committed (EKA-1, MiniCPM5 15B-A2.5B, Molmo3 8B and the Bienenelfe renames). Considered and skipped: Qwen4-35B-A3B-FP8 (quantized sibling) and the Qwen4 community finetunes/abliterations, Qwen4-Max (API-only, no repo), OpenMOSS-Team ETA0-preview-27B-1204 (Qwen3.5-27B robotics continued-training), inclusionAI SingVL-S1 27B (single-forward decision model), internlm Sage-Interaction (interaction utility), baidu Unlimited-SVG (DeepSeek-OCR-derived image-to-SVG converter; repacks churning), medgemma-2, Lumine2, Ternary-Bonsai-2.5, Kandinsky-ImageSR-2.0 and the usual GGUF/merge/uncensored churn."
+    },
     {
         "date": "2026-12-04",
         "added": [
@@ -155,21 +170,6 @@ window.ATLAS_CHANGELOG = {
         ],
         "upgraded": [],
         "note": "Liquid AI's LFM3 family landed (blog Oct 27) with a brand-new tri-hybrid backbone — 24 layers mixing 13 gated short convolutions (kernel 7, up from 3 in LFM2), 5 sliding-window attention (256), and 6 global attention with half-RoPE, plus head-wise sigmoid output gates and sandwich RMSNorm — and two of its six 2B-class members are now in the atlas: LFM3-1.7B (256K context, measured 1,728,801,536 params from the BF16 safetensors header vs the 1.73B claim) and LFM3-VL-2B (1.92B = 1.73B LM + 164M new in-house tri-hybrid vision encoder + 25M projector, measured 1,918,181,888; native-res image/video, 2×2 patch merge). Both verified against config.json + README + blog; 3-way split diagram (13+5+6=24) renders clean in both themes. Skipped: Nanbeige4.3-33B (stock Llama-arch dense teacher, minor org), LiquidAI d1-2B/d1-Omni-2B (single-forward decision-router class), LFM3-Audio/Omni (audio modality out of scope), hi3d Hi3D v1.0 (3D geometry refinement on published Sparc3D arch — outside atlas scope), tencent Hy-Nomas's Oct-28 touch (new LoRA adapters only, tracked entry unchanged), and the usual GGUF/quant churn. WATCH unchanged: Mistral Large 4 still has no HF repo past its Oct-31 ETA, Kimi-K3-Base / flux-3 root / LTX-2.5 / Muse-Spark-Open gates still 401, no Beam tech report in the repo. Partial rechecks: LLaDA2.2-flash (Oct 14) and DeepSeek-V4-Flash-Vision-Exp (Sep 1) unchanged — stay partial. 94 models, v46."
-    },
-    {
-        "date": "2026-10-27",
-        "added": [],
-        "upgraded": [],
-        "note": "Completed the interrupted Oct-26 deploy: FLUX.3 Image Klein (BFL, 5.6B) and MemT-1.0-Flash (MemTensor, 288B/17B) — both verified, every mandatory check re-run green this morning — now live at v45 (92 models). Discovery window Oct 26 10:58 → Oct 27 09:23 CST found no new archivable release: tencent Hy-SimulMT-30B-A3B (speech-to-speech simultaneous translation — audio modality, out of atlas scope like granite-speech/MOSS-Audio), inclusionAI LBS-27B and ZwZ-2B (GRPO/SFT finetunes of Qwen3.8-27B / Qwen3.5-4B, no-finetune rule), baidu Unlimited-OCR-2 (OCR/document-parsing utility class, indra-ocr precedent), Comfy-Org Ming-3.0-TTS (audio repack of Ming-3.0-tts-tiny), IFM Jais-3 FP8/MLX siblings (quant derivatives of the tracked K2-Horizon/MoVA line), baseten toy-task LoRA experts, JetBrains Qwen3.8 blends, and the usual GGUF/uncensored churn. WATCH unchanged: Mistral Large 4 (no HF repo despite the Oct-31 ETA; guessed names still 401), Kimi-K3-Base / flux-3 root / LTX-2.5 / Muse-Spark-Open gates still 401, no Beam tech report in the repo; Realtime-Venus's Oct-26 touch is the audio sub-checkpoint only (identical 18.74B index), and Step-5-Preview-BF16's now-readable config matches the tracked entry exactly. Partial rechecks: LLaDA2.2-flash (Oct 14) and DeepSeek-V4-Flash-Vision-Exp (Sep 1) unchanged — stay partial."
-    },
-    {
-        "date": "2026-10-26",
-        "added": [
-            "flux-3-image-klein",
-            "memt-1-0-flash"
-        ],
-        "upgraded": [],
-        "note": "Added two verified entries. FLUX.3 Image Klein (BFL, 5.6B, FLUX Kommunity License) — the long-gated WATCH item became archable without the gate: BFL's public reference implementation (src/flux3/dit.py) plus diffusers' Flux3Transformer2DModel give the exact architecture (3072-d, 24 heads × 128, 5 per-mode stages × 3 modes with separate weights, then 28 joint single-stream blocks over [image; image_cond; text], 4-axis RoPE θ10000, Qwen3-VL-4B 8-layer stacked 20480-d text tokens), and the open ml-resources BF16 repack measured 5,548,681,984 params (Base 5,538,458,368; the delta is exactly the flow-map ref_time_in embedder) — my analytic block reconstruction matches both to the parameter. MemT-1.0-Flash (MemTensor, 288B/17B, MIT, arXiv 2610.26825) — a memory foundation model: DeepSeek-V4-Flash backbone (config-identical 21 CSA + 20 HCA + 2 SW) plus Native Memory Blocks in 20 layers, where a grouped-KV low-rank memory attention (64 heads × 512, gated RMSNorm softcap 2.0) reads a constant-size fp32 state that a stable GDN-2 updates token-level at each turn end — 336M state elements ≈ 66× smaller than a full KV cache at 128K. Skipped: Nanbeige4.3-33B (stock Llama dense teacher, minor org), GrootTeam Groot family (post-trains of tracked Qwen3.8-Flash-Next / GLM-5.3-Flash / DeepSeek-V4.1-Flash-1017), MemT-1.0-Nano (Qwen3.6-35B-A3B finetune sibling), briaai Fibo-2.0-edit-turbo (gated 401 + same-arch distillation of tracked fibo-2-0), tencent WeVisOne-VL-2B (Qwen3-VL perception finetune), Ling-3.1-flash/Realtime-Venus/Hy-Nomas Oct-25 touches (MTP fix / heartbeat Zarr data / download-counter file), GGUF-quant churn. WATCH unchanged: Mistral Large 4 (still no HF repo, ETA end-Oct), Kimi-K3-Base / flux-3 root / LTX-2.5 gated 401, no Beam tech report, Muse-Spark gate unchanged. Partial rechecks: LLaDA2.2-flash (Oct 14) and DeepSeek-V4-Flash-Vision-Exp (Sep 1) unchanged — stay partial. 92 models, v45."
     }
 ]
 };

@@ -6839,6 +6839,174 @@ window.MODELS = [
 "confidence": "verified"
 },
 {
+"id": "qwen4-35b-a3b",
+"name": "Qwen4-35B-A3B",
+"org": "Alibaba",
+"family": "Qwen4",
+"released": "2026-12",
+"license": "Apache-2.0",
+"modality": "multimodal",
+"decoder_type": "MoE",
+"params_total_B": 35,
+"params_active_B": 3,
+"n_layers": 40,
+"d_model": 2048,
+"d_ff": null,
+"d_ff_moe": 512,
+"n_heads": 16,
+"n_kv_heads": 2,
+"head_dim": 256,
+"attention": "hybrid",
+"attention_detail": "10 × [3 Gated DeltaNet → 1 Qwen Sparse Attention] blocks over 40 layers: 30 GDN linear layers (16 QK / 32 V heads × 128, short conv k4, fp32 recurrent state) plus 10 QSA sparse layers (16 Q / 2 KV × 256, sigmoid output gate, partial RoPE 64/256 with interleaved mRoPE 11/11/10; lightning indexer MQA 4 Q / 1 shared K head × 128 selects 512 blocks = 2,048 tokens, compress ratio 4).",
+"n_experts": 256,
+"active_experts": 8,
+"shared_experts": 1,
+"vocab_size": 248320,
+"context_length": 1048576,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "partial-RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": {
+"encoder": "Qwen4 ViT (27 layers, hidden 1,152, 16 heads, patch 16)",
+"encoder_params_B": 0.4,
+"fusion": "adapter",
+"notes": "SigLIP-so400m-shaped tower: 27 layers, 1,152 hidden, 4,304 FFN, GELU-tanh, patch 16, temporal patch 2, 2x2 spatial merge projecting into the 2,048-dim decoder; 2,304 learned position embeddings."
+},
+"notes": "The first open-weight Qwen4 model and the small member of the generation whose flagship Qwen4-Max is API-only: 35B total / 3B active, plus a 20B n-gram embedding table (10M bigram/trigram entries x 2,048 indexed at layer 2, 8 heads per n-gram in 128 shards) and a 2B MTP head, so the BF16 checkpoint indexes 56.82B across 33 shards. The architecture is the Qwen4 stack introduced with Qwen3.8-Flash-Next, scaled down and retuned: 10 repeated [3 Gated DeltaNet + 1 QSA] blocks, 256 experts top-8 + 1 shared with deliberately narrow 512-wide expert FFNs, sigmoid output gate, and 4-branch rank-256 gated residuals (hyper-connections). Native 1,048,576-token context with interleaved mRoPE; 248,320-token padded untied vocab. Apache-2.0, post-trained for long-horizon agentic work with reasoning_effort control.",
+"sources": [
+"https://huggingface.co/blog/qwen4",
+"https://huggingface.co/Qwen/Qwen4-35B-A3B",
+"https://huggingface.co/Qwen/Qwen4-35B-A3B/raw/main/config.json",
+"https://huggingface.co/Qwen/Qwen4-35B-A3B/raw/main/model.safetensors.index.json",
+"https://huggingface.co/Qwen/Qwen4-35B-A3B/raw/main/README.md"
+],
+"confidence": "verified",
+"attn_bullets": [
+"N-gram embeddings: 10M bigram/trigram entries (20B params) at layer 2",
+"Gated residual: 4 branches, rank-256 bottleneck — read + write gates",
+"MTP: 1 full-attention layer (theta 10M), trained multi-step"
+],
+"attention_split": {
+"parts": [
+{
+"name": "Gated DeltaNet",
+"n": 30,
+"type": "linear",
+"sub": "16QK/32V × 128 · conv 4"
+},
+{
+"name": "QSA sparse",
+"n": 10,
+"type": "sparse",
+"sub": "16Q/2KV × 256"
+}
+],
+"pattern": "lllslllslllslllslllslllslllslllslllsllls",
+"pattern_map": {
+"l": "linear",
+"s": "sparse"
+}
+},
+"attn_modules": [
+{
+"kind": "deltanet",
+"title": "Gated DeltaNet (30 layers)",
+"p": {
+"d": 2048,
+"kh": 16,
+"vh": 32,
+"dh": 128,
+"conv": 4,
+"proj": "in_proj_qkv 2048 → 8192 · in_proj_z → gate",
+"projSub": "split projections · in_proj_b / a → β, α",
+"qsub": "L2 norm",
+"vsub": "32 × 128",
+"update": "S ← e^g·S + β·k⊗(v − (e^g S)ᵀk)",
+"decayName": "per-head decay α = e^g",
+"decaySub": "g = −e^A · softplus(a + bias)",
+"beta": "β = σ(b) per v-head",
+"out": "o = qᵀS → RMSNorm ⊗ SiLU(z)",
+"outSub": "→ out_proj",
+"cacheline": "no KV cache on linear layers — state 32×128×128 ≈ 0.52M el (fp32) + conv 4×8192"
+}
+},
+{
+"kind": "msa",
+"title": "QSA — Qwen Sparse Attention (10 layers)",
+"p": {
+"d": 2048,
+"nq": 16,
+"nkv": 2,
+"dh": 256,
+"iheads": 4,
+"idim": 128,
+"topk": 512,
+"block": 4,
+"budget": 2048,
+"group": 8,
+"blockSub": "block-level scoring",
+"qsub": "per-head QK-norm · partial RoPE 64/256",
+"cache": "indexer MQA: 4 Q heads / 1 shared K head × 128 — 4-token micro-blocks, 512 blocks"
+},
+"notes": [
+"block-level selection instead of per-token top-k",
+"full_attention_interval 4 — every 4th layer",
+"sigmoid output gate on the attention result"
+]
+}
+]
+},
+{
+"id": "flung-8b",
+"name": "FLUNG 8B",
+"org": "Black Forest Labs",
+"family": "FLUNG",
+"released": "2026-12",
+"license": "CC BY-NC 4.0",
+"modality": "text",
+"decoder_type": "Dense",
+"params_total_B": 9.03,
+"params_active_B": 9.03,
+"n_layers": 34,
+"d_model": 3584,
+"d_ff": 9600,
+"d_ff_moe": null,
+"n_heads": 56,
+"n_kv_heads": 56,
+"head_dim": 64,
+"attention": "MHA",
+"attention_detail": "34 FLUX-style blocks: fused-QKV full multi-head attention (56 heads x 64, QK-RMSNorm, RoPE theta 10,000) with no causal mask — bidirectional inside the current 128-token block and over every committed block read from a per-layer KV cache. Two zero-init adaLN modulators per block produce shift/scale/gate for the attention and SwiGLU (9,600) sublayers; a separate flow-velocity head plus reference-time embedding implement the flow-map jump.",
+"n_experts": null,
+"active_experts": null,
+"shared_experts": null,
+"vocab_size": 151936,
+"context_length": 16384,
+"norm": "LayerNorm + adaLN",
+"norm_placement": "pre",
+"pos_encoding": "RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": null,
+"param_check_exempt": "flow-transformer block carries two 10,752x3,584 adaLN modulators (2.62B) plus flow-map/self-conditioning heads outside the decoder formula; measured BF16 safetensors census = 9,032,087,168 params (7.9B excluding embedding + output head)",
+"notes": "Black Forest Labs' first language model, released as a research artifact: FLUX's flow-matching machinery applied to text. Tokens are represented as L2-normalized learned embeddings (151,936 x 3,584, sphere init, scale 1.2); each 128-token block starts as Gaussian noise and is denoised over 64 linear-time steps with SDE backtracking and self-conditioning, committed by argmax and then cached as clean K/V context for the next block — 4.8 tokens per forward pass by default (6.5 with early stop). Flow-map distillation (ref-time embedding + zero-init velocity head) allows 32-64 step jumps. Trained on ~1T open tokens: 0.82T pretraining, 200B mid-training, 4.7B SFT, guidance/flow-map distillation, then DPO and GRPO. Official 7.9B parameters excluding embeddings; the BF16 checkpoint measures 9.03B including the untied 151,936 x 3,584 embedding and output head, both outside most of the block stack's parameter mass. 16,384-token training context, Qwen2.5 BPE vocabulary. CC BY-NC 4.0 — not for commercial deployment.",
+"sources": [
+"https://arxiv.org/abs/2612.06003",
+"https://huggingface.co/black-forest-labs/flung-8b",
+"https://huggingface.co/black-forest-labs/flung-8b/raw/main/README.md",
+"https://huggingface.co/black-forest-labs/flung-8b/raw/main/config.json",
+"https://huggingface.co/black-forest-labs/flung-8b/raw/main/modeling_flung.py"
+],
+"confidence": "verified",
+"attn_bullets": [
+"Semi-autoregressive: 128-token blocks denoised in parallel, committed by argmax, then read back through the KV cache — never causal-masked",
+"Two zero-init adaLN modulators per block (2 x 10,752 x 3,584) account for 2.62B of the 9.03B total",
+"Self-conditioning: the previous clean estimate re-enters the input through a 2d → d projection at every step",
+"Flow-map head + reference-time embedding turn 64-step denoising into 32-64 large jumps"
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",
