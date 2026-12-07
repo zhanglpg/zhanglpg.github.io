@@ -1,6 +1,12 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-12-06 09:30",
+  "last_run": "2026-12-07 09:28",
   "entries": [
+    {
+        "date": "2026-12-07",
+        "added": [],
+        "upgraded": [],
+        "note": "Checked — no changes. The Dec 6 09:23 → Dec 7 09:23 CST window (3,589 new HF repos) was almost pure Qwen4-35B-A3B churn — quantizations, abliterations, merges and finetunes, including the day's most-liked repos (alesha-pro GSQ-RCO-Uncensored, SC117 abliterated, Cyber-Frost 35B, Kvark-Sparkle 2.0, AitherZeal-35B v2, NOVA-Spark-6) — plus derivatives of tracked models elsewhere (CTRL-26B-A3B and HighAgency-26B-A3B on Inkling-2-Mini, Millie 2 on Qwen3.8-Flash-Next, Triq-27B-A3B ternary on Qwen3.6-35B-A3B). The only vendor-side touches were Tencent's gated WeMM-Decision image-chat family (decision class, adjudicated on Dec 6) and NVIDIA's Nemotron-Labs-Sigma nfe/spec distill re-uploads (continuous-diffusion LM, base checkpoints created Oct 5 — out of window); everything else notable in the sweep (Suzume-1B custom architecture, Emergent-Knowledge Kestrel 98.6M, d3xvn Pawn 0.94M chess, DWD-UltraFrame MiniMax-H3 adapter, FunAudioLLM Search-ASR) is below atlas scope or a finetune. WATCH unchanged: Kimi-K3-Base, Muse-Spark-Open and Prism-pro still 401, MiniMax-M4 and GLM-5.4 weights still unpublished; both partials (LLaDA2.2-flash, DeepSeek-V4-Flash-Vision-Exp) unmodified since Oct 14 / Sep 1 — no upgrade."
+    },
     {
         "date": "2026-12-06",
         "added": [],
@@ -161,15 +167,6 @@ window.ATLAS_CHANGELOG = {
         ],
         "upgraded": [],
         "note": "Added AI45Lab's Safin-1 35B-A3B (HF org AI45Research, weights Oct 19) — the first foundation model built on MARCH (Memory-Anchor Routing across Context History, arXiv 2608.12435): on top of Qwen3.5's Gated DeltaNet it caches recurrent-state anchors every 512 tokens into a growing content-routed memory bank, with HSD history-read (top-4 of 32K-token blocks) on layers 10-30; 35.63B/3B MoE, Apache-2.0, verified against config.json + BF16 safetensors header. It slipped past three weekly sweeps (0 likes, org not tracked) — caught by the cursor-paginated createdAt sweep. Considered and skipped: inclusionAI Ling-3.1-flash-1019 (byte-identical config + index to tracked ling-3-1-flash — post-training refresh), AI45Research Safin-1.5 (same 1121 tensors, runtime-flag-only diff), 26B-Suite Gemory-26B-A4B-SOMPOA (Gemma-4 community merge), Apexintelligence Apex-35B (Qwen3.6 finetune), stealth-model Qwen4 / Nvmx-8B (empty placeholder repos), baidu Unlimited-OCR-2 (OCR utility class), nvidia Metatron-v1 + BAAI MS-Human-700 (robotics RL policies, out of scope)."
-    },
-    {
-        "date": "2026-10-28",
-        "added": [
-            "lfm3-1-7b",
-            "lfm3-vl-2b"
-        ],
-        "upgraded": [],
-        "note": "Liquid AI's LFM3 family landed (blog Oct 27) with a brand-new tri-hybrid backbone — 24 layers mixing 13 gated short convolutions (kernel 7, up from 3 in LFM2), 5 sliding-window attention (256), and 6 global attention with half-RoPE, plus head-wise sigmoid output gates and sandwich RMSNorm — and two of its six 2B-class members are now in the atlas: LFM3-1.7B (256K context, measured 1,728,801,536 params from the BF16 safetensors header vs the 1.73B claim) and LFM3-VL-2B (1.92B = 1.73B LM + 164M new in-house tri-hybrid vision encoder + 25M projector, measured 1,918,181,888; native-res image/video, 2×2 patch merge). Both verified against config.json + README + blog; 3-way split diagram (13+5+6=24) renders clean in both themes. Skipped: Nanbeige4.3-33B (stock Llama-arch dense teacher, minor org), LiquidAI d1-2B/d1-Omni-2B (single-forward decision-router class), LFM3-Audio/Omni (audio modality out of scope), hi3d Hi3D v1.0 (3D geometry refinement on published Sparc3D arch — outside atlas scope), tencent Hy-Nomas's Oct-28 touch (new LoRA adapters only, tracked entry unchanged), and the usual GGUF/quant churn. WATCH unchanged: Mistral Large 4 still has no HF repo past its Oct-31 ETA, Kimi-K3-Base / flux-3 root / LTX-2.5 / Muse-Spark-Open gates still 401, no Beam tech report in the repo. Partial rechecks: LLaDA2.2-flash (Oct 14) and DeepSeek-V4-Flash-Vision-Exp (Sep 1) unchanged — stay partial. 94 models, v46."
     }
 ]
 };
