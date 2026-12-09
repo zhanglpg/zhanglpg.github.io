@@ -270,7 +270,7 @@ function RaceCard({race}){
   let countdown = null;
   if(dClose !== null && dClose >= 0 && ["open","closing_soon"].includes(status)){
     countdown = <div className="countdown">报名截止 <b>{fmtCN(close)}</b><span className="sep">·</span>还剩 <b>{daysText(dClose)}</b></div>;
-  } else if(dRace !== null && dRace >= 0 && ["upcoming","tba","open","closing_soon","sold_out","closed"].includes(status)){
+  } else if(dRace !== null && dRace >= 0 && race.date_status === "confirmed" && ["upcoming","tba","open","closing_soon","sold_out","closed"].includes(status)){
     countdown = <div className="countdown">比赛日 <b>{dateLabel}</b><span className="sep">·</span>{dRace === 0 ? <b>就是今天</b> : <>还有 <b>{daysText(dRace)}</b></>}</div>;
   }
 
