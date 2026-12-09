@@ -115,6 +115,7 @@
   .tags{display:flex; gap:6px; flex-wrap:wrap}
   .tag{font-size:10px; letter-spacing:.05em; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:3px 8px; white-space:nowrap}
   .tag.series{color:#cdd5e2; background:#1b212c}
+  .tag.mine{color:#e2d4ff; border-color:#4b3a68; background:#241b33}
   .badge{font-size:11px; font-weight:700; letter-spacing:.04em; padding:5px 9px; border-radius:999px; white-space:nowrap}
   .badge.open{color:#0d1a12; background:var(--green)}
   .badge.closing_soon{color:#211a07; background:var(--amber)}
@@ -237,6 +238,7 @@ function countOf(races, kind){
   if(kind === "open") return races.filter(r=>["open","closing_soon"].includes(statusOf(r))).length;
   if(kind === "upcoming") return races.filter(r=>["upcoming","tba"].includes(statusOf(r))).length;
   if(kind === "ended") return races.filter(r=>["sold_out","closed"].includes(statusOf(r))).length;
+  if(kind === "mine") return races.filter(r=>["registered","confirmed"].includes(r.my_status)).length;
   return races.length;
 }
 
@@ -258,17 +260,21 @@ function RaceCard({race}){
   const status = statusOf(race);
   const date = parseDate(race.date);
   const close = parseDate(race.registration && race.registration.closes);
+  const lottery = parseDate(race.registration && race.registration.lottery);
   const today = todayLocal();
   const dRace = date ? daysBetween(today, date) : null;
   const dClose = close ? daysBetween(today, close) : null;
-  const canRegister = ["open","closing_soon","lottery"].includes(status);
+  const dLottery = lottery ? daysBetween(today, lottery) : null;
+  const canRegister = ["open","closing_soon"].includes(status);
   const rc = REGION_COLOR[race.region] || "#8b95a7";
   const dateLabel = (race.date_status === "confirmed" && date && !race.date_end)
     ? fmtCN(date)
     : (race.date_text || (date ? fmtCN(date) : "日期待公布"));
 
   let countdown = null;
-  if(dClose !== null && dClose >= 0 && ["open","closing_soon"].includes(status)){
+  if(dLottery !== null && dLottery >= 0 && status === "lottery"){
+    countdown = <div className="countdown">抽签结果 <b>{fmtCN(lottery)} 10:00</b><span className="sep">·</span>还剩 <b>{daysText(dLottery)}</b></div>;
+  } else if(dClose !== null && dClose >= 0 && ["open","closing_soon"].includes(status)){
     countdown = <div className="countdown">报名截止 <b>{fmtCN(close)}</b><span className="sep">·</span>还剩 <b>{daysText(dClose)}</b></div>;
   } else if(dRace !== null && dRace >= 0 && race.date_status === "confirmed" && ["upcoming","tba","open","closing_soon","sold_out","closed"].includes(status)){
     countdown = <div className="countdown">比赛日 <b>{dateLabel}</b><span className="sep">·</span>{dRace === 0 ? <b>就是今天</b> : <>还有 <b>{daysText(dRace)}</b></>}</div>;
@@ -281,6 +287,7 @@ function RaceCard({race}){
         <div className="tags">
           <span className="tag">{race.region || "—"}</span>
           <span className="tag series">{race.series || "—"}</span>
+          {race.my_status ? <span className="tag mine">{race.my_note || (race.my_status === "confirmed" ? "我的：已中签" : "我的：已报名")}</span> : null}
         </div>
         <StatusBadge status={status}/>
       </div>
@@ -300,6 +307,7 @@ function RaceCard({race}){
 
       <div className="regbox">
         <div className="line"><span>报名状态</span><b>{STATUS_META[status].label}{reg.closes ? ` · 至 ${reg.closes}` : ""}</b></div>
+        {race.my_status ? <div className="line"><span>我的状态</span><b>{race.my_note || (race.my_status === "confirmed" ? "已中签" : "已报名")}</b></div> : null}
         <div className="line"><span>组别</span><b>{race.category || "—"}{race.stones ? ` · ${race.stones} 个 Stone` : ""}</b></div>
         {reg.note ? <div style={{marginTop:"5px"}}>{reg.note}</div> : null}
       </div>
@@ -331,6 +339,7 @@ function App(){
   const filtered = useMemo(()=>{
     let out = races.filter(r=>{
       const s = statusOf(r);
+      if(tab === "mine" && !["registered","confirmed"].includes(r.my_status)) return false;
       if(tab === "open" && !["open","closing_soon"].includes(s)) return false;
       if(tab === "upcoming" && !["upcoming","tba"].includes(s)) return false;
       if(tab === "ended" && !["sold_out","closed"].includes(s)) return false;
@@ -374,13 +383,13 @@ function App(){
         <Stat label="未开放 / 待公布" value={countOf(races,"upcoming")} accent="#4cc9f0"/>
         <Stat label="已售罄 / 已截止" value={countOf(races,"ended")} accent="#ff5d5d"/>
         <Stat label="跟踪赛事" value={races.length} accent="#ff6b35"/>
-        <Stat label="覆盖地区" value={regions.length - 1} accent="#ffc857"/>
+        <Stat label="我的报名" value={countOf(races,"mine")} accent="#b388ff"/>
       </div>
 
       <div className="panel">
         <div className="filter-row">
           <div className="tabs">
-            {[["open","可报名"],["all","全部"],["upcoming","未开放/待定"],["ended","已截止/售罄"]].map(([k,l])=>(
+            {[["open","可报名"],["mine","我的报名"],["all","全部"],["upcoming","未开放/待定"],["ended","已截止/售罄"]].map(([k,l])=>(
               <button key={k} className={"tab " + (tab===k?"on":"")} onClick={()=>setTab(k)}>
                 {l}<span className="n">{k==="all"?races.length:countOf(races,k)}</span>
               </button>
@@ -412,7 +421,7 @@ function App(){
       <footer>
         <b>口径：</b>仅收录中国内地 / 香港 / 台湾 / 日本 / 韩国，且有 20–35 km 组别的赛事；UTMB 的 “20K” 是组别名，实际距离常为 20–31 km。<br/>
         <b>更新：</b>每天 08:10 自动刷新；日期与报名状态以赛事官网为准，标“待公布/预计”的场次订票前请再确认。<br/>
-        <b>提醒：</b>只在报名开放 / 截止前 14·3·1 天 / 比赛周 / 比赛日等重要节点推送，其余时间静默。
+        <b>提醒：</b>只在报名开放 / 抽签结果 / 截止前 14·3·1 天 / 赛前 30 天 / 比赛周 / 比赛日等重要节点推送，其余时间静默。
       </footer>
     </div>
   );

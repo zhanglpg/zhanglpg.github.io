@@ -182,6 +182,11 @@ def apply_utmb_status(race: dict, events: list[dict], errors: list[str]) -> None
         return
     reg = race.setdefault("registration", {})
     old = reg.get("status")
+    # A curated lottery/closed/sold-out state outranks the generic event-page
+    # status (e.g. Mogan shows registration_open while the 2027 draw is pending).
+    if old in {"lottery", "closed", "sold_out"}:
+        reg["status_source"] = f"utmb:{tenant} (preserved {old})"
+        return
     if old != new_status:
         log(
             f"{race.get('id')}: UTMB status {old} -> {new_status} "

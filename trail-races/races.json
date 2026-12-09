@@ -15,19 +15,19 @@
       "date_status": "confirmed",
       "distance_km": 23,
       "climb_m": 1200,
-      "cutoff_h": null,
+      "cutoff_h": 7,
       "category": "EMG 20K",
       "series": "UTMB World Series",
       "stones": 1,
       "registration": {
-        "status": "open",
-        "opens": null,
-        "closes": null,
-        "lottery": null,
+        "status": "lottery",
+        "opens": "2026-11-12",
+        "closes": "2026-12-20",
+        "lottery": "2026-12-30",
         "url": "https://mogan.utmb.world/races/EMG",
-        "entry_url": "https://mogan.utmb.world/races",
-        "note": "官方赛历显示 Registrations open；名额先到先得，满即止",
-        "status_source": "utmb:mogan"
+        "entry_url": "https://mogan.utmb.world/registrations",
+        "note": "预报名 11/12–12/20；12/30 10:00 公布抽签结果；12/30–3/15 补录",
+        "status_source": "utmb:mogan (preserved lottery)"
       },
       "why": "杭州高铁约 1.5 小时；23 km / +1,200 m，竹海与村落，UTMB 短距离入门。",
       "tags": [
@@ -39,10 +39,13 @@
       "source_url": "https://mogan.utmb.world/races",
       "verified_at": "2026-12-09",
       "utmb_tenant": "mogan",
-      "status": "open",
-      "status_label": "可报名",
+      "status": "lottery",
+      "status_label": "抽签中",
       "days_to_race": 130,
-      "days_to_close": null
+      "days_to_close": 11,
+      "my_status": "registered",
+      "my_note": "已报名，待抽签",
+      "my_updated": "2026-12-09"
     },
     {
       "id": "xtrail-kenting-2027",
@@ -713,7 +716,7 @@
         "url": "https://hiroshima.utmb.world/races/HIROSHIMA25K",
         "entry_url": "https://hiroshima.utmb.world/runners/entry-info",
         "note": "官方报名页显示 SOLD OUT",
-        "status_source": "utmb:hiroshima"
+        "status_source": "utmb:hiroshima (preserved sold_out)"
       },
       "why": "三座山峰 + 广岛市区海景；25 km / +880 m，2027 新赛事。",
       "tags": [

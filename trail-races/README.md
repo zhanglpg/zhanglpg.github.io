@@ -62,6 +62,9 @@ python3 update.py              # 更新并 push
   },
   "why": "一句话推荐理由",
   "priority": 1,
+  "my_status": "registered",      // 可选：个人报名状态 registered | confirmed
+  "my_note": "已报名，待抽签",
+  "my_updated": "2026-12-09",
   "source_url": "https://...",
   "verified_at": "2026-12-09"
 }
@@ -70,7 +73,9 @@ python3 update.py              # 更新并 push
 `status` 是人工核验的基准；`update.py` 会：
 
 1. 对 `utmb_tenant` 有值的赛事，从 UTMB 赛事页内嵌 JSON 读取该赛事
-   `registration_open / closed / sold_out`，按年份匹配后覆盖状态；
+   `registration_open / closed / sold_out`，按年份匹配后覆盖状态。
+   **人工标记为 `lottery` / `closed` / `sold_out` 的状态不会被覆盖**
+   （例如莫干山 2027 预报名已结束、等待 12/30 抽签，UTMB 页面仍显示 open）。
 2. 根据 `opens` / `closes` 推导 `upcoming / closing_soon / closed`；
 3. 写入 `status` / `status_label` / `days_to_race` / `days_to_close`；
 4. 生成 `data.js` 并 push。
