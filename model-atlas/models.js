@@ -7007,6 +7007,257 @@ window.MODELS = [
 ]
 },
 {
+"id": "ling-3-2-flash",
+"name": "Ling-3.2-flash",
+"org": "InclusionAI",
+"family": "Ling",
+"released": "2026-12",
+"license": "MIT",
+"modality": "multimodal",
+"decoder_type": "MoE",
+"params_total_B": 560,
+"params_active_B": 25,
+"n_layers": 72,
+"d_model": 4096,
+"d_ff": 10240,
+"d_ff_moe": 1280,
+"n_heads": 64,
+"n_kv_heads": 64,
+"head_dim": 128,
+"attention": "hybrid",
+"attention_detail": "7:1 hybrid-linear — 63 KDA (Kimi-style Delta Attention) layers interleaved with 9 gated-MLA full-attention layers at indices 7/15/…/71 (verified from the safetensors index: only those layers carry q_a_proj / kv_a_proj_with_mqa). KDA: 64 heads × 128, depthwise causal conv k=4 on q/k/v, per-channel decay f_proj 4096→8192 with per-head A_log + dt_bias, safe gate bounded by kda_lower_bound −5, full-rank sigmoid output gate g_proj 4096→8192, o_norm RMSNorm(128); no RoPE — position comes from the recurrence. Gated MLA: q_a_proj 4096→1536 + q_a_layernorm, q_b_proj → 64×192 (128 nope + 64 rope), kv_a_proj_with_mqa → 512-d latent + 64-d shared rope key, kv_b_proj → 64×256 (128 nope-k + 128 v), head-wise sigmoid output gate (gated_attention_proj_granularity_type: head_wise); partial RoPE factor 0.5 on the 64-d slot with mrope_section [8,12,12] (t/h/w) for image and video tokens, rope_theta 6e6.",
+"n_experts": 512,
+"active_experts": 8,
+"shared_experts": 1,
+"vocab_size": 157184,
+"context_length": 262144,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "partial M-RoPE (MLA layers only)",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": {
+"encoder": "Qwen3-MoE-ViT (27L × 1152d, patch 16)",
+"encoder_params_B": 0.45,
+"fusion": "MLP projector",
+"notes": "Native image + video input. 27-layer ViT (16 heads, GELU-tanh, 4,304 FFN, 2,304 learned position embeddings, temporal patch 2) → 2×2 patch merger (LayerNorm 1,152 → 4,608) → 2-layer linear_proj MLP (4,608 → 4,096 → 4,096) into the 4,096-d decoder stream; measured 451.6M BF16 params for model.visual + linear_proj from the shard header. mrope_section [8,12,12] splits the 64 rope dims across time/height/width (VideoRoPE); deepstack disabled."
+},
+"notes": "Ant Group InclusionAI's native-multimodal successor to Ling-3.1-flash: the same 560B / 25B-active hybrid-linear MoE text backbone (63 KDA + 9 gated MLA, 512 experts top-8 + 1 shared, 4 dense head layers) now paired with a 0.45B Qwen3-MoE-ViT tower for text, image and video input, taking DeepSWE from 59.7% to 72.1%, Terminal-Bench-Science 0.1 from 4.3% to 19.1% and the Artificial Analysis Intelligence Index v5.0.2 from 30 to 33. Native 262,144-token window extended to 1,048,576 via YaRN ×4 in the official SGLang/vLLM recipes. Ultra-sparse expert layer: sigmoid scoring with aux-loss-free expert_bias, 8 groups / top-4 group-limited, routed_scaling 2.5, normalized top-k, fp32 router; first 4 layers dense (d_ff 10240); SwiGLU clamped to limit 10 on the last 7 expert layers and last 8 shared-expert layers. Shipped FP8 (e4m3, 128×128 block-wise, dynamic activation quant; 54 shards, index total_size 574.66 GB ≈ 560B params × 1 byte — vision tower, merger, lm_head, router gates and KDA b_proj kept BF16/F32). Carries one MTP (NEXTN) layer, materialized as index layer 72 (enorm/hnorm/eh_proj). MIT; day-0 SGLang (lmsysorg/sglang:ling-3.2-flash) + vLLM with the ling3 reasoning/tool parsers.",
+"sources": [
+"https://huggingface.co/inclusionAI/Ling-3.2-flash",
+"https://huggingface.co/inclusionAI/Ling-3.2-flash/raw/main/README.md",
+"https://huggingface.co/inclusionAI/Ling-3.2-flash/raw/main/config.json",
+"https://huggingface.co/inclusionAI/Ling-3.2-flash/resolve/main/model.safetensors.index.json",
+"https://huggingface.co/inclusionAI/Ling-3.2-flash/resolve/main/model-00001-of-00054.safetensors (BF16 shard header census)",
+"https://docs.sglang.io/cookbook/autoregressive/InclusionAI/Ling-3.2-flash"
+],
+"confidence": "verified",
+"attn_bullets": [
+"native multimodal — 0.45B Qwen3-MoE-ViT tower (27L, 1,152d, patch 16) → 4,608-d merger → 2-layer MLP into the 4,096-d stream",
+"KDA layers carry no KV cache (recurrent state 64×128×128 ≈ 1.05M el each); only the 9 MLA layers cache anything (576 el/token/layer)",
+"512 experts top-8 + 1 shared (sigmoid + aux-loss-free expert_bias, 8 groups / top-4, routed_scaling 2.5); 4 dense head layers (d_ff 10240)",
+"1M-token context via YaRN ×4 over the 262K native window (official SGLang/vLLM recipes)",
+"FP8 e4m3 128×128 block-wise release; vision tower, merger, router, KDA b_proj and lm_head stay BF16/F32",
+"one MTP (NEXTN) layer materialized as index layer 72 — shipped in the checkpoint, disabled by default at inference"
+],
+"attention_split": {
+"parts": [
+{
+"name": "KDA",
+"n": 63,
+"type": "linear",
+"sub": "delta rule · conv k4 · gated"
+},
+{
+"name": "Gated MLA",
+"n": 9,
+"type": "MLA",
+"sub": "latent KV 512 · M-RoPE"
+}
+],
+"pattern": "kkkkkkkmkkkkkkkmkkkkkkkmkkkkkkkmkkkkkkkmkkkkkkkmkkkkkkkmkkkkkkkmkkkkkkkm",
+"pattern_map": {
+"k": "linear",
+"m": "MLA"
+}
+},
+"attn_modules": [
+{
+"kind": "deltanet",
+"title": "KDA — Kimi Delta Attention (63 layers)",
+"p": {
+"d": 4096,
+"kh": 64,
+"vh": 64,
+"dh": 128,
+"conv": 4,
+"proj": "q / k / v projections 4096 → 8192",
+"projSub": "β: b_proj → 64 · decay: f_proj → 8192 (no LoRA)",
+"qsub": "L2 norm",
+"vsub": "64 × 128",
+"update": "S ← Diag(e^g)·S + β·k⊗(v − (Diag(e^g)S)ᵀk)",
+"decayName": "per-channel decay Diag(e^g)",
+"decaySub": "g = −5·σ(·) ∈ (−5, 0)",
+"beta": "β = σ(b) per head ∈ (0,1)",
+"out": "o = Sᵀq → RMSNorm(128) ⊗ σ(g_proj h)",
+"outSub": "full-rank gate → o_proj 8192 → 4096",
+"cacheline": "no KV cache — recurrent state 64 × 128 × 128 ≈ 1.05 M el + 3 conv states (8192 × 4) per layer"
+},
+"notes": [
+"same KDA kernel family as Kimi K3 / Ling-3.0-flash-VL (per-channel diagonal decay, kda_safe_gate)",
+"no_kda_lora: f_proj / g_proj run directly from the 4096-d hidden state (8192 = 64×128)",
+"q,k L2-normalized in kernel · position comes from the recurrence — no RoPE on KDA layers"
+]
+},
+{
+"kind": "mla",
+"title": "Gated MLA + M-RoPE (9 layers — every 8th)",
+"p": {
+"d": 4096,
+"nh": 64,
+"qlora": 1536,
+"kvlora": 512,
+"nope": 128,
+"rope": 64,
+"v": 128,
+"nope_mode": false,
+"gate": "σ(g_proj h) per head",
+"cache": "576 el/token × 9 MLA layers ≈ 10 KB/token — only these layers cache anything"
+},
+"notes": [
+"q_a_proj 4096 → 1536 latent + q_a_layernorm; q_b_proj expands to 64 × 192 (128 nope + 64 rope)",
+"kv_a_proj_with_mqa → one 512-d MQA latent + 64-d shared rope key; kv_b_proj → 64 × 256",
+"partial RoPE factor 0.5 (64 of 128 q/k dims) with mrope_section [8,12,12] for image/video tokens, rope_theta 6e6, rope_interleave",
+"head-wise sigmoid output gate before dense 8192 → 4096"
+]
+}
+]
+},
+{
+"id": "vidu-s3",
+"name": "Vidu S3 (133B-A24B)",
+"org": "Shengshu",
+"family": "Vidu S3",
+"released": "2026-12",
+"license": "Vidu S3 Community License",
+"modality": "video-gen",
+"decoder_type": "DiT (video diffusion transformer)",
+"params_total_B": 132.8,
+"params_active_B": 24,
+"n_layers": 29,
+"d_model": 4096,
+"d_ff": 24576,
+"d_ff_moe": 1920,
+"n_heads": 32,
+"n_kv_heads": null,
+"head_dim": 128,
+"attention": "MMDiT",
+"attention_detail": "29-block joint video+audio+text DiT with block-causal attention for streaming: each stream keeps its own projections (video 48-ch Wan2.2-VAE latents → 4,096; speech 768-d Wav2Vec2 + 64-d DAC latents → 4,096; text 3,584-d T5Gemma-9B → 4,096) and all streams meet in one joint softmax (32 heads × 128) under M-RoPE over time/height/width (rope_interpolate_factor 8.33). The temporal mask is block-causal — one ≈0.5 s chunk per step, KV cache holding an attention sink plus a sliding window of recent chunks (LongLive recipe), reached from the bidirectional S3 base by Hybrid Forcing + Self-Replay Forcing. AdaLN modulation (16,384-wide per-stream modulate_proj) conditions every block on the flow-matching timestep. Block 0 keeps a dense 24,576-wide FFN; blocks 1-28 replace the video FFN with a 256-expert top-8 MoE (expert_hidden_size 1,920; released bank stored as 4 × 256 slices of 480, router 4,096 → 1,024 → 256 with F32 expert_bias), while the audio and text streams stay dense (FFN 4,080). A separate one-step 24-block FastVS2 refiner (FFN 10,880, 256-ch upscaler × 4 blocks, INT8) lifts the streaming backbone's LR latents to 1080p.",
+"n_experts": 256,
+"active_experts": 8,
+"shared_experts": null,
+"vocab_size": null,
+"context_length": null,
+"norm": "AdaLN",
+"norm_placement": "pre",
+"pos_encoding": "M-RoPE",
+"activation": "GELU",
+"tie_embeddings": false,
+"vision": null,
+"param_check_exempt": "video-gen DiT: 29-block joint AV/text stack with per-stream projections, AdaLN modulators and a 4×256 expert bank — the LM decoder formula does not apply. Measured BF16 census: Avatar-Pro source 265,620,829,104 bytes = 132.81B params (README rounds to 133B).",
+"notes": "Shengshu Vidu S3 (Tsinghua + Shengshu, arXiv 2612.05429) — a real-time interactive video family that streams 1080p on consumer GPUs: Avatar (speech + text + reference-image driven character video with lip sync and body motion), Editing (real-time clothing/style/background/subject edits that follow the source motion) and Game (a coding agent writes game code while a streaming renderer paints low-fidelity RGB gameplay). One entry covers the family; the flat spec fields describe the Avatar-Pro backbone. Four backbones share one refiner per task: Avatar-Pro MoE 133B/24B (measured 132.81B BF16), Editing-Pro MoE 125B/16B (card figures), Avatar-Mini dense 19.2B and Editing-Mini dense 12.8B (measured 38.45 GB / 25.55 GB BF16), each with a task-specific INT8 refiner (Avatar 13B-class 16.75 GB, Editing 6B-class 8.47 GB, symmetric-groupwise W8A8). Shared components: google/t5gemma-9b-9b-prefixlm-it text encoder, Wan2.2-TI2V-5B VAE (48-ch latents) with a LightVAE decoder pruned 75%, DAC-style audio VAE (48 kHz, 64-d latent, 960× downsampling) and wav2vec2-base for the avatar task. Diffusion-Forcing-style streaming: bidirectional pretraining, then block-causal adaptation with Hybrid Forcing + Self-Replay Forcing; stereo left/right views supported. Weights + code released 2026-12-07 under the Vidu S3 Community Model License (T5Gemma access terms required).",
+"sources": [
+"https://arxiv.org/abs/2612.05429",
+"https://huggingface.co/GensPI/Vidu-S3",
+"https://huggingface.co/GensPI/Vidu-S3/raw/main/README.md",
+"https://huggingface.co/GensPI/Vidu-S3/raw/main/avatar-pro/backbone/bf16/config.json",
+"https://huggingface.co/GensPI/Vidu-S3/raw/main/avatar-pro/backbone/bf16/export_manifest.json",
+"https://huggingface.co/GensPI/Vidu-S3/resolve/main/avatar-pro/backbone/quantized/model.safetensors.index.json",
+"https://huggingface.co/GensPI/Vidu-S3/raw/main/model_index.json",
+"https://github.com/shengshu-ai/Vidu-S3"
+],
+"confidence": "verified",
+"attn_bullets": [
+"real-time 1080p streaming on consumer GPUs — ~0.5 s chunks with a persistent KV cache",
+"bidirectional S3 base adapted to causal streaming by Hybrid Forcing + Self-Replay Forcing",
+"video MoE bank shipped as 4 × 256 expert slices of 480 (= expert_hidden_size 1,920)",
+"task heads: Avatar (speech-driven), Editing (frame-aligned source motion), Game (coding agent + renderer)",
+"shared components: T5Gemma-9B text, Wan2.2 VAE, LightVAE decoder (75% pruned), DAC audio VAE, wav2vec2-base"
+],
+"attn_modules": [
+{
+"kind": "gqa",
+"title": "Joint video+audio+text block (×29 · block-causal streaming)",
+"p": {
+"d": 4096,
+"nq": 32,
+"nkv": 32,
+"dh": 128,
+"nocache": true,
+"rope": "M-RoPE (t,h,w)",
+"qknorm": "per-stream QKV/O",
+"cache": "streaming KV cache = attention sink + sliding window of recent chunks, reused across chunks"
+},
+"notes": [
+"one ~0.5 s chunk per denoising step · block-causal temporal mask",
+"streams: video 48-ch Wan2.2-VAE · speech Wav2Vec2 768 + DAC 64 · text T5Gemma-9B 3,584",
+"video FFN dense 24,576 in block 0, then 256-expert top-8 MoE (expert_hidden_size 1,920)",
+"audio / text FFNs stay dense at 4,080 · AdaLN modulation 16,384-wide per stream",
+"M-RoPE interpolation ×8.33 · one-step FastVS2 refiner ×24 blocks → 1080p"
+]
+}
+]
+},
+{
+"id": "basil-1b",
+"name": "Basil-1B",
+"org": "Rhine AI Lab",
+"family": "Basil",
+"released": "2026-12",
+"license": "Undeclared (no LICENSE file at release)",
+"modality": "text",
+"decoder_type": "Dense",
+"params_total_B": 1.0,
+"params_active_B": 1.0,
+"n_layers": 14,
+"d_model": 2048,
+"d_ff": 8192,
+"d_ff_moe": null,
+"n_heads": 32,
+"n_kv_heads": 32,
+"head_dim": 64,
+"attention": "MHA",
+"attention_detail": "14 physical DuoDiT blocks (2 prelude + 5 looped core + 7 coda) with full bidirectional multi-head attention: fused QKV (2,048 -> 6,144, bias-free), 32 heads x 64, halved-convention RoPE theta 500k over the 16,384-token window, no qk-norm and no causal mask. Attention runs under a 'duo' packing mask on a doubled [clean; noisy] row: x0 queries never see xt keys, so each 32-token block is denoised in parallel and the clean stream's KV cache is reused across steps. Every block is conditioned per diffusion block by adaLN (128-d sigma embedding -> 6 x 2,048 shift/scale/gate, zero-init) and carries a GELU-tanh MLP of 8,192; a final adaLN + bias-free output head predicts the block's tokens. The 5-block core runs 4x per forward (29 block passes from 14 physical blocks); its state is re-initialised from N(0, I/d) noise each forward and the prelude's output is written in at every visit through a gated DiagonalWrite.",
+"n_experts": null,
+"active_experts": null,
+"shared_experts": null,
+"vocab_size": 65536,
+"context_length": 16384,
+"norm": "LayerNorm + adaLN",
+"norm_placement": "pre",
+"pos_encoding": "RoPE",
+"activation": "GELU",
+"tie_embeddings": false,
+"vision": null,
+"notes": "Rhine AI Lab's (University of Basel) Basil-1B is a diffusion language model trained entirely from scratch — no pretrained weights in its lineage — on about 89B tokens in about 1,900 GPU-hours, and released as a base post-trained checkpoint (the TSD sibling adds temporal self-distillation). It is a uniform-state block-diffusion LM: sequence positions are split into 32-token blocks, each block starts as random tokens and is refined in parallel while earlier blocks stay fixed and cached, so generation is not token-by-token. The backbone is a DuoDiT that runs a doubled clean/noisy stream through 14 blocks laid out as 2 prelude + 5 looped core + 7 coda; the core is revisited up to 4x (29 block passes per forward), the loop state starts from fresh Gaussian noise each forward, and the prelude output is re-injected at every visit (Huginn-style input injection). A 'loophole' pathway feeds the previous denoising pass's last hidden state back into the next pass's input through a zero-init LayerNorm. Measured 1,000,251,680 BF16 parameters in a single file; FP8 inference is static per-tensor (lm_head kept BF16). The authors report ~49.7% average over GSM8K/MATH-500/MBPP/HumanEval at 1,185 tok/s on one H200, level with Gemma-3-1B and LLaDA-8B on at least 22x fewer training tokens. No license file ships with the repo or the code at release.",
+"sources": [
+"https://basil.rhinelab.ai",
+"https://github.com/Rhine-AI-Lab/basil",
+"https://huggingface.co/Rhine-AI/basil-1b",
+"https://huggingface.co/Rhine-AI/basil-1b/raw/main/config.json",
+"https://huggingface.co/Rhine-AI/basil-1b/resolve/main/model.safetensors (BF16 header census)"
+],
+"confidence": "verified",
+"attn_bullets": [
+"32-token blocks refined in parallel from random tokens; earlier blocks stay fixed and cached",
+"Duo mask: x0 never sees xt keys; clean-stream KV cached across denoising steps",
+"Looped depth: 2 prelude + 5 core x4 + 7 coda = 29 block passes from 14 physical blocks",
+"Loop state starts from noise; prelude written in at every visit (gated DiagonalWrite)",
+"Loophole: previous pass's last hidden state fed back via a zero-init LayerNorm",
+"1.0003B BF16 params; FP8 static per-tensor inference keeps lm_head in BF16"
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",

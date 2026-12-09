@@ -1,6 +1,16 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-12-07 09:28",
+  "last_run": "2026-12-09 09:31",
   "entries": [
+    {
+        "date": "2026-12-09",
+        "added": [
+            "ling-3-2-flash",
+            "vidu-s3",
+            "basil-1b"
+        ],
+        "upgraded": [],
+        "note": "Recovered and deployed the Dec-8 build, which had finished but never committed: Ling-3.2-flash (560B/25B native-multimodal MoE — 63 KDA + 9 gated-MLA layers, 512 experts top-8 + 1 shared, 0.45B Qwen3-MoE-ViT tower, MIT) and Vidu S3 (133B-A24B streaming joint video+audio DiT, 29 block-causal blocks, 256-expert top-8 video FFN, arXiv 2612.05429) — every mandatory check was re-run on the artifacts first. Added Basil-1B, Rhine AI Lab's (University of Basel) from-scratch uniform-state block-diffusion LM: 14 physical DuoDiT blocks laid out as 2 prelude + 5 looped core + 7 coda, so each forward runs 29 block passes; 32-token blocks are denoised in parallel over a doubled clean/noisy stream, the loop state is re-initialised from noise each forward and the prelude output is re-injected at every visit; 1.0003B BF16 params measured, no license file at release. Today's Dec 7→9 sweep found nothing else archivable: Syzygy Majorana-1 is a quant of tracked Inkling-2-Mini, hongyyyyy dragon-1.0 a Wan2.2-TI2V adapter, CloudGoat Samothrace-1.0-4B an explicit 3M-token research checkpoint, inclusionAI Qwen3.8-27B-UBTree a speculative-decoding artifact, and the rest was Qwen4-35B-A3B derivative churn plus out-of-scope ASR/TTS/OCR/3D/atomistic releases (Cohere transcribe 2.0, Irodori-TTS v5, magenta-realtime-3, specter3, facebook loopmap/UMA/memor). WATCH unchanged: Kimi-K3-Base, Muse-Spark and Prism-pro still gated; MiniMax-M4 and GLM-5.4 still have no open weights; both partials (LLaDA2.2-flash, DeepSeek-V4-Flash-Vision-Exp) unchanged."
+    },
     {
         "date": "2026-12-07",
         "added": [],
@@ -159,14 +169,6 @@ window.ATLAS_CHANGELOG = {
         ],
         "upgraded": [],
         "note": "Completed the interrupted Oct-30 run and deployed its two verified additions: Mistral Large 4 1T-A52B — Mistral's frontier 'Le Chonk', the largest Western open-weight release (1T total / 52B active natively-multimodal MoE: 72 MLA layers with 512-d latent KV plus a DSA-style lightning indexer selecting top-2048 of 1M ctx on 44 own-indexer layers with IndexShare, 128 experts top-4 + 1 shared, Pixtral 30L/2048d ViT, embedded 2.1B DSpark draft, FP8-E4M3 release with BF16 islands; verified against params.json + the 1.06 TB consolidated index) — and DiffuSpace Clover 35B-A3B Preview, the first block-diffusion MoE at 35B scale (30 bidirectional Gated DeltaNet + 10 gated GQA layers on the Qwen3.6 backbone, LowConfidence parallel denoising, block-level coreset expert routing; verified against config.json + BF16 index). The Oct-31 sweep added nothing new: inclusionAI ZwZ2 (Qwen3.6-27B GRPO finetune), Pika-H3-Flex (LoRA adapter on MiniMax-H3), tencent Youtu-Parsing-Omni (OCR/parsing utility) and WeVisCut (Qwen3.5-9B LoRA), speridlabs idol (image-to-3D, out of scope) and Open-H3-Regenerate-2K (config-less community derivative) all skipped; the MiniMax-M3.1-Flash repo touch matches the tracked v42 entry byte-for-byte on specs, and the Kimi-K3-Base / LTX-2.5 gates plus Beam's promised tech report remain absent. 97 models, v48."
-    },
-    {
-        "date": "2026-10-29",
-        "added": [
-            "safin-1-35b-a3b"
-        ],
-        "upgraded": [],
-        "note": "Added AI45Lab's Safin-1 35B-A3B (HF org AI45Research, weights Oct 19) — the first foundation model built on MARCH (Memory-Anchor Routing across Context History, arXiv 2608.12435): on top of Qwen3.5's Gated DeltaNet it caches recurrent-state anchors every 512 tokens into a growing content-routed memory bank, with HSD history-read (top-4 of 32K-token blocks) on layers 10-30; 35.63B/3B MoE, Apache-2.0, verified against config.json + BF16 safetensors header. It slipped past three weekly sweeps (0 likes, org not tracked) — caught by the cursor-paginated createdAt sweep. Considered and skipped: inclusionAI Ling-3.1-flash-1019 (byte-identical config + index to tracked ling-3-1-flash — post-training refresh), AI45Research Safin-1.5 (same 1121 tensors, runtime-flag-only diff), 26B-Suite Gemory-26B-A4B-SOMPOA (Gemma-4 community merge), Apexintelligence Apex-35B (Qwen3.6 finetune), stealth-model Qwen4 / Nvmx-8B (empty placeholder repos), baidu Unlimited-OCR-2 (OCR utility class), nvidia Metatron-v1 + BAAI MS-Human-700 (robotics RL policies, out of scope)."
     }
 ]
 };
