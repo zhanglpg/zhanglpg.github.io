@@ -380,7 +380,7 @@ function App(){
       <div className="panel">
         <div className="filter-row">
           <div className="tabs">
-            {[["open","可报名"],["all","全部"],["upcoming","未开放"],["ended","已结束"]].map(([k,l])=>(
+            {[["open","可报名"],["all","全部"],["upcoming","未开放/待定"],["ended","已截止/售罄"]].map(([k,l])=>(
               <button key={k} className={"tab " + (tab===k?"on":"")} onClick={()=>setTab(k)}>
                 {l}<span className="n">{k==="all"?races.length:countOf(races,k)}</span>
               </button>
