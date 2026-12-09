@@ -283,6 +283,8 @@ def build_message(due: list[tuple[dict, dt.date, str, str]]) -> str:
                     if left <= 0
                     else f"报名 {fmt_md(close)} 截止（还剩 {left} 天）"
                 )
+        elif kind == "lottery_result":
+            text = "抽签结果今天公布"
         elif kind.startswith("race_"):
             race_date = parse_date(race.get("date"))
             if race_date:
