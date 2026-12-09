@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>越野赛看板 · 20–35 km</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0d10; --card:#14181f; --card2:#171c25; --line:#242b38;
+    --text:#e9edf4; --muted:#8b95a7; --dim:#5f6a7d;
+    --orange:#ff6b35; --green:#3ddc84; --amber:#ffc857;
+    --blue:#4cc9f0; --red:#ff5d5d; --purple:#b388ff;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Space Grotesk","Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 500px at 12% -8%, rgba(255,107,53,.13), transparent 62%),
+      radial-gradient(800px 520px at 92% 8%, rgba(76,201,240,.08), transparent 60%),
+      radial-gradient(700px 500px at 50% 108%, rgba(61,220,132,.06), transparent 60%);
+  }
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.22;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                     linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:64px 64px;
+    mask-image:linear-gradient(to bottom, black, transparent 78%);
+  }
+  .wrap{position:relative; z-index:1; max-width:1280px; margin:0 auto; padding:38px 26px 64px}
+  a{color:inherit; text-decoration:none}
+
+  /* ---------- header ---------- */
+  .topline{display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .kicker{font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--orange); font-weight:700}
+  h1{
+    font-family:"Bebas Neue",sans-serif; font-size:clamp(46px,7vw,86px);
+    letter-spacing:.015em; line-height:.92; margin:8px 0 4px; font-weight:400;
+  }
+  h1 span{color:var(--orange)}
+  .sub{color:var(--muted); font-size:14px; max-width:660px; line-height:1.65; margin:0}
+  .updated{
+    display:inline-flex; align-items:center; gap:8px; padding:8px 12px;
+    border:1px solid var(--line); border-radius:999px; color:var(--muted);
+    font-size:12px; background:rgba(20,24,31,.72); white-space:nowrap;
+  }
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 10px rgba(61,220,132,.8)}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin:30px 0 22px}
+  .stat{
+    background:linear-gradient(180deg, rgba(23,28,37,.96), rgba(18,22,29,.96));
+    border:1px solid var(--line); border-radius:14px; padding:16px 16px 13px;
+    position:relative; overflow:hidden;
+  }
+  .stat::after{content:""; position:absolute; left:0; right:0; top:0; height:2px; background:var(--accent,var(--line)); opacity:.85}
+  .stat .big{font-family:"Bebas Neue",sans-serif; font-size:38px; line-height:1; letter-spacing:.02em}
+  .stat .lab{font-size:11px; color:var(--muted); margin-top:6px; letter-spacing:.06em}
+
+  /* ---------- filters ---------- */
+  .panel{
+    background:rgba(20,24,31,.82); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; margin-bottom:22px; backdrop-filter:blur(8px);
+  }
+  .filter-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .filter-row + .filter-row{margin-top:11px; padding-top:11px; border-top:1px solid rgba(36,43,56,.65)}
+  .tabs{display:flex; gap:6px; flex-wrap:wrap}
+  .tab{
+    border:1px solid var(--line); background:transparent; color:var(--muted);
+    padding:8px 13px; border-radius:999px; cursor:pointer; font:inherit; font-size:12.5px;
+    transition:.16s ease; white-space:nowrap;
+  }
+  .tab:hover{color:var(--text); border-color:#384354}
+  .tab.on{background:var(--orange); border-color:var(--orange); color:#101216; font-weight:700}
+  .tab .n{opacity:.66; margin-left:5px; font-size:11px}
+  .search{
+    flex:1; min-width:190px; background:#0f1319; border:1px solid var(--line);
+    color:var(--text); border-radius:10px; padding:9px 12px; font:inherit; font-size:13px; outline:none;
+  }
+  .search:focus{border-color:#46536a}
+  .search::placeholder{color:var(--dim)}
+  .chip{
+    border:1px solid var(--line); background:transparent; color:var(--muted); cursor:pointer;
+    padding:6px 11px; border-radius:999px; font:inherit; font-size:12px; transition:.15s;
+  }
+  .chip:hover{color:var(--text)}
+  .chip.on{color:var(--text); border-color:#46536a; background:#1b212c}
+  .spacer{flex:1}
+  .sort{
+    background:#0f1319; color:var(--muted); border:1px solid var(--line);
+    border-radius:10px; padding:8px 10px; font:inherit; font-size:12px; outline:none;
+  }
+  .hint{font-size:11.5px; color:var(--dim); margin-top:10px; line-height:1.5}
+
+  /* ---------- cards ---------- */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(345px,1fr)); gap:14px}
+  .card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line); border-radius:var(--radius); padding:18px 18px 15px;
+    position:relative; overflow:hidden; display:flex; flex-direction:column; min-height:100%;
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{transform:translateY(-3px); border-color:#374253; box-shadow:0 14px 34px rgba(0,0,0,.28)}
+  .card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--rc,var(--line))}
+  .card-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:11px}
+  .tags{display:flex; gap:6px; flex-wrap:wrap}
+  .tag{font-size:10px; letter-spacing:.05em; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:3px 8px; white-space:nowrap}
+  .tag.series{color:#cdd5e2; background:#1b212c}
+  .badge{font-size:11px; font-weight:700; letter-spacing:.04em; padding:5px 9px; border-radius:999px; white-space:nowrap}
+  .badge.open{color:#0d1a12; background:var(--green)}
+  .badge.closing_soon{color:#211a07; background:var(--amber)}
+  .badge.upcoming{color:#0a1720; background:var(--blue)}
+  .badge.tba{color:#c7d0df; background:#2a3240}
+  .badge.sold_out{color:#fff; background:var(--red)}
+  .badge.closed{color:#aab4c4; background:#2a303b}
+  .badge.lottery{color:#160d24; background:var(--purple)}
+  .name{font-size:19px; font-weight:700; line-height:1.25; letter-spacing:-.01em; margin:0}
+  .name-en{font-size:11.5px; color:var(--dim); margin:5px 0 0; line-height:1.4}
+  .where{display:flex; align-items:center; gap:7px; color:var(--muted); font-size:12.5px; margin:11px 0 0}
+  .where b{color:#c8d1df; font-weight:500}
+  .metrics{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:15px 0 12px}
+  .metric{background:#0f1319; border:1px solid rgba(36,43,56,.8); border-radius:10px; padding:9px 10px}
+  .metric .v{font-family:"Bebas Neue",sans-serif; font-size:23px; line-height:1; letter-spacing:.02em}
+  .metric .k{font-size:10px; color:var(--dim); margin-top:4px; letter-spacing:.05em}
+  .countdown{font-size:12px; color:var(--muted); display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px}
+  .countdown b{color:var(--text); font-weight:600}
+  .countdown .sep{color:#3d4656}
+  .regbox{background:#0f1319; border:1px solid rgba(36,43,56,.8); border-radius:10px; padding:10px 11px; font-size:11.8px; color:var(--muted); line-height:1.5}
+  .regbox .line{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .regbox .line + .line{margin-top:4px}
+  .regbox b{color:#d7dfea; font-weight:600}
+  .why{font-size:12.5px; color:#aeb8c8; line-height:1.6; margin:12px 0 14px}
+  .actions{display:flex; gap:8px; margin-top:auto}
+  .btn{
+    flex:1; text-align:center; padding:9px 10px; border-radius:9px; font-size:12.5px; font-weight:600;
+    border:1px solid var(--line); color:var(--text); background:#1a202a; transition:.15s;
+  }
+  .btn:hover{background:#222a36; border-color:#3a4658}
+  .btn.primary{background:var(--orange); border-color:var(--orange); color:#15100c}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .card-foot{display:flex; justify-content:space-between; gap:10px; align-items:center; margin-top:12px; padding-top:9px; border-top:1px solid rgba(36,43,56,.6); font-size:10px; color:var(--dim)}
+  .card-foot a{color:#8fa0b8; border-bottom:1px dotted #4c5a70}
+  .empty{border:1px dashed var(--line); border-radius:var(--radius); padding:44px 20px; text-align:center; color:var(--muted); font-size:13px}
+  .empty b{display:block; color:var(--text); font-size:16px; margin-bottom:6px}
+
+  footer{margin-top:34px; padding-top:18px; border-top:1px solid var(--line); color:var(--dim); font-size:11.5px; line-height:1.7}
+  footer b{color:#9aa7ba; font-weight:600}
+  @media (max-width:900px){ .stats{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:620px){
+    .wrap{padding:26px 14px 46px}
+    .stats{grid-template-columns:repeat(2,1fr); gap:9px}
+    .stat .big{font-size:32px}
+    .grid{grid-template-columns:1fr}
+    .topline{align-items:flex-start}
+    .updated{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<noscript><div style="padding:40px;color:#e9edf4;font-family:sans-serif">需要启用 JavaScript 才能查看看板。</div></noscript>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="data.js"></script>
+
+<script type="text/plain" id="app-code">
+const {useState, useMemo} = React;
+
+const DATA = (window.TRAIL_DATA && Array.isArray(window.TRAIL_DATA.races)) ? window.TRAIL_DATA : {updated:"", races:[]};
+
+const STATUS_META = {
+  open:        {label:"可报名",   order:0, accent:"#3ddc84"},
+  closing_soon:{label:"即将截止", order:1, accent:"#ffc857"},
+  upcoming:    {label:"未开放",   order:2, accent:"#4cc9f0"},
+  tba:         {label:"待公布",   order:3, accent:"#8b95a7"},
+  sold_out:    {label:"已售罄",   order:4, accent:"#ff5d5d"},
+  closed:      {label:"已截止",   order:5, accent:"#6b7688"},
+  lottery:     {label:"抽签中",   order:2, accent:"#b388ff"}
+};
+
+const REGION_COLOR = {
+  "中国内地":"#ff6b35", "香港":"#4cc9f0", "台湾":"#3ddc84", "日本":"#ffc857", "韩国":"#b388ff"
+};
+
+function parseDate(s){
+  if(!s) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if(!m) return null;
+  return new Date(Number(m[1]), Number(m[2])-1, Number(m[3]));
+}
+function dayKey(d){
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+}
+function todayLocal(){
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function daysBetween(a,b){
+  return Math.round((dayKey(b)-dayKey(a))/86400000);
+}
+function fmtCN(d){
+  if(!d) return "";
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`;
+}
+function fmtMD(d){
+  if(!d) return "";
+  return `${d.getMonth()+1}/${d.getDate()}`;
+}
+function fmtCutoff(h){
+  if(h === null || h === undefined || h === "") return "—";
+  const total = Math.round(Number(h) * 60);
+  const hh = Math.floor(total / 60);
+  const mm = total % 60;
+  return mm ? `${hh}h${String(mm).padStart(2,"0")}` : `${hh}`;
+}
+function daysText(n){
+  if(n === 0) return "今天";
+  if(n > 0) return `${n} 天`;
+  return `${Math.abs(n)} 天前`;
+}
+function statusOf(r){
+  const s = r.status || (r.registration && r.registration.status) || "tba";
+  return STATUS_META[s] ? s : "tba";
+}
+function countOf(races, kind){
+  if(kind === "open") return races.filter(r=>["open","closing_soon"].includes(statusOf(r))).length;
+  if(kind === "upcoming") return races.filter(r=>["upcoming","tba"].includes(statusOf(r))).length;
+  if(kind === "ended") return races.filter(r=>["sold_out","closed"].includes(statusOf(r))).length;
+  return races.length;
+}
+
+function StatusBadge({status}){
+  const m = STATUS_META[status] || STATUS_META.tba;
+  return <span className={"badge " + status}>{m.label}</span>;
+}
+
+function Stat({label, value, accent}){
+  return (
+    <div className="stat" style={{"--accent": accent}}>
+      <div className="big">{value}</div>
+      <div className="lab">{label}</div>
+    </div>
+  );
+}
+
+function RaceCard({race}){
+  const status = statusOf(race);
+  const date = parseDate(race.date);
+  const close = parseDate(race.registration && race.registration.closes);
+  const today = todayLocal();
+  const dRace = date ? daysBetween(today, date) : null;
+  const dClose = close ? daysBetween(today, close) : null;
+  const canRegister = ["open","closing_soon","lottery"].includes(status);
+  const rc = REGION_COLOR[race.region] || "#8b95a7";
+  const dateLabel = (race.date_status === "confirmed" && date && !race.date_end)
+    ? fmtCN(date)
+    : (race.date_text || (date ? fmtCN(date) : "日期待公布"));
+
+  let countdown = null;
+  if(dClose !== null && dClose >= 0 && ["open","closing_soon"].includes(status)){
+    countdown = <div className="countdown">报名截止 <b>{fmtCN(close)}</b><span className="sep">·</span>还剩 <b>{daysText(dClose)}</b></div>;
+  } else if(dRace !== null && dRace >= 0 && ["upcoming","tba","open","closing_soon","sold_out","closed"].includes(status)){
+    countdown = <div className="countdown">比赛日 <b>{dateLabel}</b><span className="sep">·</span>{dRace === 0 ? <b>就是今天</b> : <>还有 <b>{daysText(dRace)}</b></>}</div>;
+  }
+
+  const reg = race.registration || {};
+  return (
+    <article className="card" style={{"--rc": rc}}>
+      <div className="card-head">
+        <div className="tags">
+          <span className="tag">{race.region || "—"}</span>
+          <span className="tag series">{race.series || "—"}</span>
+        </div>
+        <StatusBadge status={status}/>
+      </div>
+
+      <h2 className="name">{race.name}</h2>
+      <p className="name-en">{race.name_en}</p>
+
+      <div className="where">📍 <b>{race.city || race.country || "—"}</b> <span className="sep">·</span> {dateLabel}</div>
+
+      <div className="metrics">
+        <div className="metric"><div className="v">{race.distance_km}<span style={{fontSize:"12px", marginLeft:"2px"}}>km</span></div><div className="k">距离</div></div>
+        <div className="metric"><div className="v">{race.climb_m ? "+" + race.climb_m : "—"}</div><div className="k">累计爬升 m</div></div>
+        <div className="metric"><div className="v">{race.cutoff_h ? fmtCutoff(race.cutoff_h) : "—"}</div><div className="k">关门 h</div></div>
+      </div>
+
+      {countdown}
+
+      <div className="regbox">
+        <div className="line"><span>报名状态</span><b>{STATUS_META[status].label}{reg.closes ? ` · 至 ${reg.closes}` : ""}</b></div>
+        <div className="line"><span>组别</span><b>{race.category || "—"}{race.stones ? ` · ${race.stones} 个 Stone` : ""}</b></div>
+        {reg.note ? <div style={{marginTop:"5px"}}>{reg.note}</div> : null}
+      </div>
+
+      <p className="why">{race.why}</p>
+
+      <div className="actions">
+        {canRegister ? <a className="btn primary" href={reg.entry_url || reg.url || race.source_url} target="_blank" rel="noopener">报名 / 赛事页</a> : null}
+        <a className="btn" href={race.source_url || reg.url} target="_blank" rel="noopener">官网</a>
+      </div>
+
+      <div className="card-foot">
+        <span>核验 {race.verified_at || DATA.updated || "—"}</span>
+        <a href={race.source_url || reg.url} target="_blank" rel="noopener">来源 ↗</a>
+      </div>
+    </article>
+  );
+}
+
+function App(){
+  const [tab, setTab] = useState("open");
+  const [region, setRegion] = useState("全部");
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState("default");
+
+  const races = DATA.races || [];
+  const regions = ["全部", ...Array.from(new Set(races.map(r=>r.region).filter(Boolean)))];
+
+  const filtered = useMemo(()=>{
+    let out = races.filter(r=>{
+      const s = statusOf(r);
+      if(tab === "open" && !["open","closing_soon"].includes(s)) return false;
+      if(tab === "upcoming" && !["upcoming","tba"].includes(s)) return false;
+      if(tab === "ended" && !["sold_out","closed"].includes(s)) return false;
+      if(region !== "全部" && r.region !== region) return false;
+      if(q.trim()){
+        const hay = [r.name,r.name_en,r.city,r.region,r.series,r.category].join(" ").toLowerCase();
+        if(!hay.includes(q.trim().toLowerCase())) return false;
+      }
+      return true;
+    });
+    const dateVal = r => { const d = parseDate(r.date); return d ? d.getTime() : 9e15; };
+    out.sort((a,b)=>{
+      if(sort === "date") return dateVal(a)-dateVal(b);
+      if(sort === "distance") return (b.distance_km||0)-(a.distance_km||0);
+      if(sort === "climb") return (b.climb_m||0)-(a.climb_m||0);
+      const so = (STATUS_META[statusOf(a)].order - STATUS_META[statusOf(b)].order);
+      if(so !== 0) return so;
+      const ca = parseDate(a.registration && a.registration.closes);
+      const cb = parseDate(b.registration && b.registration.closes);
+      if(ca && cb) return ca-cb;
+      if(ca) return -1;
+      if(cb) return 1;
+      return dateVal(a)-dateVal(b);
+    });
+    return out;
+  },[races,tab,region,q,sort]);
+
+  return (
+    <div className="wrap">
+      <div className="topline">
+        <div>
+          <div className="kicker">TRAIL RACES / 20–35 KM / CN + EAST ASIA</div>
+          <h1>越野赛<span>看板</span></h1>
+          <p className="sub">只看有 20–35 km 组别的国际知名赛事。默认显示当前可报名的场次；比赛日期、报名窗口与重要节点每天自动更新。</p>
+        </div>
+        <div className="updated"><span className="dot"></span>数据更新 {DATA.updated || "—"}</div>
+      </div>
+
+      <div className="stats">
+        <Stat label="可报名" value={countOf(races,"open")} accent="#3ddc84"/>
+        <Stat label="未开放 / 待公布" value={countOf(races,"upcoming")} accent="#4cc9f0"/>
+        <Stat label="已售罄 / 已截止" value={countOf(races,"ended")} accent="#ff5d5d"/>
+        <Stat label="跟踪赛事" value={races.length} accent="#ff6b35"/>
+        <Stat label="覆盖地区" value={regions.length - 1} accent="#ffc857"/>
+      </div>
+
+      <div className="panel">
+        <div className="filter-row">
+          <div className="tabs">
+            {[["open","可报名"],["all","全部"],["upcoming","未开放"],["ended","已结束"]].map(([k,l])=>(
+              <button key={k} className={"tab " + (tab===k?"on":"")} onClick={()=>setTab(k)}>
+                {l}<span className="n">{k==="all"?races.length:countOf(races,k)}</span>
+              </button>
+            ))}
+          </div>
+          <div className="spacer"></div>
+          <input className="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="搜赛事、城市、系列…"/>
+          <select className="sort" value={sort} onChange={e=>setSort(e.target.value)}>
+            <option value="default">排序：状态 / 截止</option>
+            <option value="date">按比赛日期</option>
+            <option value="distance">按距离</option>
+            <option value="climb">按爬升</option>
+          </select>
+        </div>
+        <div className="filter-row">
+          {regions.map(r=>(
+            <button key={r} className={"chip " + (region===r?"on":"")} onClick={()=>setRegion(r)}>{r}</button>
+          ))}
+          <span className="hint">“可报名”含即将截止；点“全部”查看未开放与已结束的场次。</span>
+        </div>
+      </div>
+
+      {filtered.length ? (
+        <div className="grid">{filtered.map(r=><RaceCard key={r.id} race={r}/>)}</div>
+      ) : (
+        <div className="empty"><b>没有符合条件的赛事</b>换个筛选条件，或查看“全部”。</div>
+      )}
+
+      <footer>
+        <b>口径：</b>仅收录中国内地 / 香港 / 台湾 / 日本 / 韩国，且有 20–35 km 组别的赛事；UTMB 的 “20K” 是组别名，实际距离常为 20–31 km。<br/>
+        <b>更新：</b>每天 08:10 自动刷新；日期与报名状态以赛事官网为准，标“待公布/预计”的场次订票前请再确认。<br/>
+        <b>提醒：</b>只在报名开放 / 截止前 14·3·1 天 / 比赛周 / 比赛日等重要节点推送，其余时间静默。
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+
+<script>
+(function(){
+  var src = document.getElementById("app-code").textContent;
+  try{
+    var out = Babel.transform(src, {presets: [["react", {runtime:"classic"}]]});
+    new Function("React","ReactDOM", out.code)(React, ReactDOM);
+  }catch(e){
+    document.getElementById("root").innerHTML =
+      '<div style="color:#ff5d5d;font-family:monospace;padding:40px">Failed: ' + e.message + '</div>';
+    console.error(e);
+  }
+})();
+</script>
+</body>
+</html>
