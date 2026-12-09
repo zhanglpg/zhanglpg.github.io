@@ -135,24 +135,24 @@
       "region": "台湾",
       "country": "中国台湾",
       "city": "台中·和平",
-      "date": "2027-04-24",
-      "date_end": "2027-04-25",
-      "date_text": "2027-04-24 ~ 04-25",
+      "date": "2027-04-25",
+      "date_end": null,
+      "date_text": "2027-04-25（25K）",
       "date_status": "confirmed",
-      "distance_km": 25,
+      "distance_km": 24.7,
       "climb_m": 1444,
-      "cutoff_h": null,
+      "cutoff_h": 8,
       "category": "25K 越野征途組",
       "series": "The North Face 100",
       "stones": 0,
       "registration": {
         "status": "open",
-        "opens": "2026-09-23",
-        "closes": null,
+        "opens": "2026-09-30",
+        "closes": "2027-01-31",
         "lottery": null,
         "url": "https://bao-ming.com/eb/content/7183",
         "entry_url": "https://bao-ming.com/eb/content/7183",
-        "note": "2026-09-23 开放报名；额满提前截止，25K 具体起跑日以报名页为准"
+        "note": "2026-09-30 起开放报名，2027-01-31 截止；额满提前关闭"
       },
       "why": "TNF100 亚洲系列赛，谷关三雄；25 km / +1,444 m，台中温泉区。",
       "tags": [
@@ -161,12 +161,12 @@
         "谷关"
       ],
       "priority": 2,
-      "source_url": "https://bao-ming.com/eb/content/7183",
+      "source_url": "https://eventgo.tw/event/94e42e46-b89c-44fb-bf8f-7025726dada1",
       "verified_at": "2026-12-09",
       "status": "open",
       "status_label": "可报名",
-      "days_to_race": 136,
-      "days_to_close": null
+      "days_to_race": 137,
+      "days_to_close": 53
     },
     {
       "id": "hk100-third-2027",
