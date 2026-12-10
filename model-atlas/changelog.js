@@ -1,6 +1,14 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-12-09 09:31",
+  "last_run": "2026-12-10 09:31",
   "entries": [
+    {
+        "date": "2026-12-10",
+        "added": [
+            "ideogram-4-6-dev"
+        ],
+        "upgraded": [],
+        "note": "Added Ideogram 4.6 Dev, Ideogram's open-weight precise-editing model whose weights went public Dec 9 (the repo had sat gated since Dec 1, which is why earlier sweeps passed over it): 9.3B fully single-stream DiT — 34 blocks of 18x256 attention with QK-RMSNorm and 3-axis MRoPE, SwiGLU 12,288, 512-d adaLN — that packs text features (Qwen3-VL-8B hidden states from 13 layers, 53,248-d), reference-image latents (512-d, 4x4 patch) and output latents (128-d) into one sequence, so a single checkpoint does text-to-image and multi-turn instruction editing with no classifier-free guidance in 12 Euler steps up to 4096x4096. Considered and skipped: weightspacelabs Theta-3B (a weight-space autoencoder over model checkpoints, not a language/multimodal generative model), facebook universal-brain (EEG/MEG/iEEG/fMRI/fNIRS neuroscience foundation model), Nanbeige4.3-3B (stock dense Nanbeige backbone), Looped-Qwen4-35B-A3B (adapter on tracked Qwen4), higurashi Haru-122B (speech-to-speech), the Ideogram fp8/nf4/Comfy siblings, plus the usual Qwen4-35B-A3B quant/merge/abliteration churn. WATCH unchanged: Kimi-K3-Base, Muse-Spark-Open and Prism-pro still gated, MiniMax-M4 and GLM-5.4 still have no open weights; both partials (LLaDA2.2-flash, DeepSeek-V4-Flash-Vision-Exp) untouched since their last modifications."
+    },
     {
         "date": "2026-12-09",
         "added": [
@@ -160,15 +168,6 @@ window.ATLAS_CHANGELOG = {
         ],
         "upgraded": [],
         "note": "Added SenseTime's SenseNova-Loop-9B-Preview (weights Oct 30 2026, Apache-2.0, tech report TBD) — a looped-transformer multimodal decoder that slipped past two weekly sweeps (repo created Oct 28 as a placeholder, weights Oct 30; caught by the unfiltered trendingScore sweep): a Qwen3.5-lineage 32-layer backbone (24 Gated DeltaNet + 8 gated-GQA layers, 3:1 interleave) whose middle block [4, 28) executes twice per token — 56 layer executions and ~14.6B inference params from 9.7B unique weights — with two-stream manifold-constrained hyper-connections (96 tiny FP32 per-sublayer routers applying a σ pre-read, 2σ post-write and Sinkhorn ×20 doubly-stochastic 2×2 stream mix — the DeepSeek-V4 mHC mechanism at 2 streams) and a 1-layer BF16 MTP module; verified against config.json, the custom modeling code and all 9 safetensors headers (9,656,250,480 params; the backbone is stored FP32 despite the README's 'BF16' line). The Oct-31→Nov-1 sweep otherwise found nothing archivable: every tight-window hit was a LoRA/finetune/quant of tracked models (chroma-h3 on MiniMax-H3, moss_pht on MOSS-Image-Base, Demoscener on Qwen2.5-Coder, Qwen3.5-4B-3D-Coder/QwenPU, Flint abliterated MLX, Mage-VL-Cowork MLX) or toy/utility releases (Supra2.6-Pico 3M, psd-layer-vae, STT-Ko); microsoft Mage-VL-Cowork is RL post-training of the Jul Mage-VL on stock LLaVA-OneVision-2; RecursiveSI flint turned out already tracked since v42. WATCH unchanged: Kimi-K3-Base, LTX-2.5, flux-3 root and Muse-Spark-Open gates still 401, Beam still has no tech report, Prism root config still flags-only; partials LLaDA2.2-flash and DeepSeek-V4-Flash-Vision-Exp unchanged. 98 models, v49."
-    },
-    {
-        "date": "2026-10-31",
-        "added": [
-            "mistral-large-4-1t-a52b",
-            "clover-35b-a3b-preview"
-        ],
-        "upgraded": [],
-        "note": "Completed the interrupted Oct-30 run and deployed its two verified additions: Mistral Large 4 1T-A52B — Mistral's frontier 'Le Chonk', the largest Western open-weight release (1T total / 52B active natively-multimodal MoE: 72 MLA layers with 512-d latent KV plus a DSA-style lightning indexer selecting top-2048 of 1M ctx on 44 own-indexer layers with IndexShare, 128 experts top-4 + 1 shared, Pixtral 30L/2048d ViT, embedded 2.1B DSpark draft, FP8-E4M3 release with BF16 islands; verified against params.json + the 1.06 TB consolidated index) — and DiffuSpace Clover 35B-A3B Preview, the first block-diffusion MoE at 35B scale (30 bidirectional Gated DeltaNet + 10 gated GQA layers on the Qwen3.6 backbone, LowConfidence parallel denoising, block-level coreset expert routing; verified against config.json + BF16 index). The Oct-31 sweep added nothing new: inclusionAI ZwZ2 (Qwen3.6-27B GRPO finetune), Pika-H3-Flex (LoRA adapter on MiniMax-H3), tencent Youtu-Parsing-Omni (OCR/parsing utility) and WeVisCut (Qwen3.5-9B LoRA), speridlabs idol (image-to-3D, out of scope) and Open-H3-Regenerate-2K (config-less community derivative) all skipped; the MiniMax-M3.1-Flash repo touch matches the tracked v42 entry byte-for-byte on specs, and the Kimi-K3-Base / LTX-2.5 gates plus Beam's promised tech report remain absent. 97 models, v48."
     }
 ]
 };
