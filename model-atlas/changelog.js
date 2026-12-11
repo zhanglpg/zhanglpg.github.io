@@ -1,6 +1,12 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-12-10 09:31",
+  "last_run": "2026-12-11 09:29",
   "entries": [
+    {
+        "date": "2026-12-11",
+        "added": [],
+        "upgraded": [],
+        "note": "Checked — no changes. The Dec 10 09:32 → Dec 11 09:23 CST window (800 new HF repos, plus likes7d/trendingScore top-40/60 and 80+ org lastModified sweeps) held nothing archivable. Tencent touched Hy4-base and Hy4-flash-base, but those are the pretrained checkpoints behind the tracked hy4-preview/hy4-flash — the same backbones (78L/6144d/256-expert top-8 DSA; 42L/3072d/512-expert top-16 DSA+SWA, 120,832 vocab, 1M ctx) — so base variants, not new architectures (the official tencent/Hy4 of Oct 29 is likewise the tracked 770B/49B preview backbone plus a 40L/1536d vision tower). Everything else in the nets was out of scope or derivative: inclusionAI SingVL_S1_27B (typed-decision model), NVIDIA Alpamayo-1.5/R1 (autonomous-driving robotics finetunes of Cosmos-Reason2-8B), Cohere Transcribe 2 and LFM3-Audio-2B (audio), Comfy-Org SenseNova-Realita (a MiniMax-H3 realtime audio+video avatar post-train), Qwen-SVG (a GitHub format/research release with no weights), Molmo3-4B (smaller sibling of tracked Molmo3-8B), and the usual Qwen4-35B-A3B quant/merge/abliteration churn. WATCH unchanged: Kimi-K3-Base, Muse-Spark-Open and Prism-pro still gated, MiniMax-M4 and GLM-5.4 still have no open weights; both partials (LLaDA2.2-flash, DeepSeek-V4-Flash-Vision-Exp) untouched since Oct 14 / Sep 1."
+    },
     {
         "date": "2026-12-10",
         "added": [
@@ -160,14 +166,6 @@ window.ATLAS_CHANGELOG = {
         ],
         "upgraded": [],
         "note": "Added Prism Preview (Fudan University + Tencent Hunyuan, MIT, arXiv 2610.05416) — the first open-weights natively-trained 2K joint video-audio generation model, closing a WATCH open since October: the official GitHub code (Tencent-Hunyuan/Prism), tech report and per-component configs made its architecture fully verifiable. On the MOVA dual-tower backbone (Wan2.2-style high/low-noise 40-layer video experts + 30-layer audio DiT + 2.66B bidirectional DualTowerConditionalBridge at layers 0-29) it layers Prism dynamic block-sparse attention — 8×8×8 spatiotemporal macro-zones with per-head anisotropic block shapes guided by video channel variance + audio→video cross-attention norms and hybrid Top-k∪Top-p per-query selection — giving a 2.5× training speedup at 2K (~870k video tokens) while beating full attention on quality. Released α/β preview checkpoints measure 32,656,733,440 BF16 params (both video experts + audio tower + bridge; ~18.4B active per denoising step) with frozen UMT5-XXL, DAC audio VAE and Wan video VAE bundled. The Nov-1→2 sweep found nothing else archivable: burner22/numbat — the viral 'leaked 14T Anthropic mid-pretraining checkpoint' (202 likes, trending #21) — is a fabricated hoax per community forensics (tensors synthesized from SHA-256(tensor-name)-seeded RNG; HF discussions #13/#19), skipped with its mirror Alpha9/numbat; remaining hits are finetunes/quants/merges (Qwen3.5-4B-GLB-3D-Coder, MossRAEL on MOSS-Image-Base, Acaua-Lite on LFM3-1.7B, Erebus RP merge, Comfy-Org/Idol 3D repack) or audio-scope TTS (maya2-native, PiVo-1.4M). The Nov-1 SenseNova-Loop touch was docs-only (config identical to the tracked entry); the Nov-1 Prism touch was the README/code link that triggered this add. WATCH unchanged: Kimi-K3-Base / LTX-2.5 / flux-3 root / Muse-Spark-Open gates still 401, Beam still no tech report; partials LLaDA2.2-flash + DeepSeek-V4-Flash-Vision-Exp unchanged. 99 models, v50."
-    },
-    {
-        "date": "2026-11-01",
-        "added": [
-            "sensenova-loop-9b-preview"
-        ],
-        "upgraded": [],
-        "note": "Added SenseTime's SenseNova-Loop-9B-Preview (weights Oct 30 2026, Apache-2.0, tech report TBD) — a looped-transformer multimodal decoder that slipped past two weekly sweeps (repo created Oct 28 as a placeholder, weights Oct 30; caught by the unfiltered trendingScore sweep): a Qwen3.5-lineage 32-layer backbone (24 Gated DeltaNet + 8 gated-GQA layers, 3:1 interleave) whose middle block [4, 28) executes twice per token — 56 layer executions and ~14.6B inference params from 9.7B unique weights — with two-stream manifold-constrained hyper-connections (96 tiny FP32 per-sublayer routers applying a σ pre-read, 2σ post-write and Sinkhorn ×20 doubly-stochastic 2×2 stream mix — the DeepSeek-V4 mHC mechanism at 2 streams) and a 1-layer BF16 MTP module; verified against config.json, the custom modeling code and all 9 safetensors headers (9,656,250,480 params; the backbone is stored FP32 despite the README's 'BF16' line). The Oct-31→Nov-1 sweep otherwise found nothing archivable: every tight-window hit was a LoRA/finetune/quant of tracked models (chroma-h3 on MiniMax-H3, moss_pht on MOSS-Image-Base, Demoscener on Qwen2.5-Coder, Qwen3.5-4B-3D-Coder/QwenPU, Flint abliterated MLX, Mage-VL-Cowork MLX) or toy/utility releases (Supra2.6-Pico 3M, psd-layer-vae, STT-Ko); microsoft Mage-VL-Cowork is RL post-training of the Jul Mage-VL on stock LLaVA-OneVision-2; RecursiveSI flint turned out already tracked since v42. WATCH unchanged: Kimi-K3-Base, LTX-2.5, flux-3 root and Muse-Spark-Open gates still 401, Beam still has no tech report, Prism root config still flags-only; partials LLaDA2.2-flash and DeepSeek-V4-Flash-Vision-Exp unchanged. 98 models, v49."
     }
 ]
 };
