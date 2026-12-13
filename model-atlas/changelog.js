@@ -1,6 +1,14 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-12-12 09:28",
+  "last_run": "2026-12-13 09:32",
   "entries": [
+    {
+        "date": "2026-12-13",
+        "added": [
+            "zaya1-5-8b-diffusion"
+        ],
+        "upgraded": [],
+        "note": "Added ZAYA1.5-8B-Diffusion (Zyphra, 8.8B total / 1.3B active, Apache-2.0) — the atlas's first Compressed Convolutional Attention model: all 40 layers keep Q/K/V in a shared 128-d-per-head latent (8 Q heads, 2 KV heads; no up-projections) with a depthwise and a 10-group causal conv over the QK latents plus a one-step v-shift, and the release is a self-speculative diffusion LM — one set of weights drafts 7 tokens per forward pass and verifies them causally in the same pass (TiDAR-style training, 16-mask shared canvas, rank-256 DSpark-inspired Markov head), 0.67B of extra output/Markov heads taking the checkpoint to 9,511,905,784 BF16 params. It was missed by the Dec 10-12 runs because it was created Dec 9 as a weightless 0-like placeholder, its weights landed Dec 10 21:47Z (outside every createdAt window that followed) and Zyphra was not in the org sweep — Zyphra now is. The rest of the Dec 10 → 13 window was derivative or out of scope: slm4all/SLM4ALL-v1 (643 likes but a stock 135M Llama with 30L/576d), SupraLabs Supra2.6-Pro-Base (85M gated-DeltaNet architecture preview, below the ~1B floor), OpenMOSS ETA0-27B (stock Qwen3.5-27B robotics continued training, the same recipe as its skipped preview), SteelmanLabs Dexter-1-0.8B (Holo-3.1-0.8B VLA finetune), ACE-Music V1-Flash (audio generation), facebook/surround (Meta 360-degree novel-view-synthesis research release, fair-noncommercial gate, config 401), BAAI VerdiWM (repo scaffolding only, no weights), TheDrummer DeepSeek-Quickie-552B-A16B (re-encoded DeepSeek-V4.1), Betelgeuse sagittarius-a + Cohere North-Mini-Code-dspark (spec-decode drafts), and the usual Swift-Qwen4 / Qwen4-35B-A3B quant, merge and abliteration churn. baidu/Unlimited-SVG keeps climbing (805 → 3,191 likes) but remains a DeepSeek-VL2-based image-to-SVG converter with no new architecture; WATCH gates unchanged (Kimi-K3-Base, Prism-pro, MiniMax-M4 and GLM-5.4 still 401 / no open weights, Muse-Spark-Open gate stands) and both partials untouched."
+    },
     {
         "date": "2026-12-12",
         "added": [],
@@ -158,12 +166,6 @@ window.ATLAS_CHANGELOG = {
         ],
         "upgraded": [],
         "note": "LTX-2.5 (22B) added — Lightricks' open-weights native video+audio world model (Aug 11 2026), closing a 22-run WATCH: the HF repo is gated:auto, but the Fibo-2.0 precedent applies — official ltx-core configurators + diffusers transformer_ltx2.py give the config constants, and unsloth's open mirror of the original BF16 single-file checkpoints gave exact tensor geometry (48 dual-stream blocks: 4096-d video + 2048-d audio, all attention head-gated, per-block bidirectional a2v/v2a cross-attn, custom Gemma-4-12B text encoder with 8-block register connectors; measured 21,004,025,600 DiT params). Nov-3→Nov-4 sweeps otherwise quiet: SenseNova-6.8-Code2Video skipped (Qwen3.8-27B finetune, config identical to tracked qwen3-8-27b), Kimi-K3.1-Pro weights promised 'by Nov 4' still gated 401 (WATCH), Beam Nov-3 touch = eval docs only (no tech report), tracked-repo touches (Ling-3.1-flash, LFM3-1.7B, LFM2.5-24B, MiniCPM-V-4.7) all byte-match their entries."
-    },
-    {
-        "date": "2026-11-03",
-        "added": [],
-        "upgraded": [],
-        "note": "Checked — no changes. Nov-2→3 discovery (cursor-paginated createdAt sweep, unfiltered likes7d top-40 + trendingScore top-60, 50-org lastModified sweep) found nothing archivable: FusionCow/Sulphur-3 (256 likes, gated) is a cardData-tagged MiniMax-H3 community finetune shipping single-file checkpoints + LoRA + a ComfyUI zip (no-finetune rule); nvidia/strata is Earth-2 STRATA, a kilometer-scale storm-resolving atmosphere transformer emulating SCREAM on the ne1024pg2 cubed sphere (climate domain, outside atlas scope); SeerRay-Lab/A-RSI remains an empty placeholder. Tracked-model touches verified: Mistral-Large-4's Nov-2 touch migrated the full arch spec from params.json into an HF-format root config.json — every field matches the tracked entry (72 indexed-attention layers, 6144-d, 128 experts top-4 + 1 shared, kv_lora_rank 512, indexer 32 heads × 128 top-2048 on 44 own / 28 shared layers, NoPE every 4th, YaRN ×2048 from 512, softcap 30, Pixtral 30L/2048d, FP8 128×128 with the same BF16 islands) — corroborating only, no edits; the Nov-2 SenseNova-Loop and InternLumina-U2 touches are docs-only (configs identical to the tracked entries). All other trending hits re-match prior triage: Pika-H3-Flex (LoRA on H3), speridlabs/idol (image-to-3D, out of scope), microsoft/Mage-VL-Cowork (RL post-training of Jul Mage-VL), Open-H3-Regenerate-2K (community derivative), Spark-X2.6-4B (identical arch to X2.5), burner22/numbat (fabricated hoax — standing skip), audio/ASR + OCR utility classes (maya2-native, drama-3, Nemotron-3.5-Transcribe, MOSS-Transcribe-Diarize, Unlimited-OCR-2, MiniCPM-OCR), embeddinggemma-2, LiquidAI MLX ports, gemma-4-12B-it (May release, stock dense). WATCH unchanged: no Prism-pro repo in FrancisRing, no Beam 1.1 / tech report in reflection, LTX-2.5 still gated 401 (22nd run), Kimi-K3-Base + Muse-Spark-Open HF gates still 401. Partial rechecks: LLaDA2.2-flash (mod Oct 14) and DeepSeek-V4-Flash-Vision-Exp (mod Sep 1) unchanged — stay partial. 99 models, v50."
     }
 ]
 };

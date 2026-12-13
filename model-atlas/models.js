@@ -7300,6 +7300,76 @@ window.MODELS = [
 "confidence": "verified"
 },
 {
+"id": "zaya1-5-8b-diffusion",
+"name": "ZAYA1.5-8B-Diffusion",
+"org": "Zyphra",
+"family": "ZAYA",
+"released": "2026-12",
+"license": "Apache-2.0",
+"modality": "text",
+"decoder_type": "MoE",
+"params_total_B": 8.8,
+"params_active_B": 1.3,
+"n_layers": 40,
+"d_model": 2048,
+"d_ff": null,
+"d_ff_moe": 2048,
+"n_heads": 8,
+"n_kv_heads": 2,
+"head_dim": 128,
+"attention": "hybrid",
+"attention_detail": "All 40 layers are identical CCA-2/8 (Compressed Convolutional Grouped Query Attention): Q/K/V are down-projected straight into a shared 128-d-per-head latent (Q 8x128, K 2x128, V 2x128) where the whole attention runs, with no up-projections; two stacked causal convolutions mix the 1,280-d QK latents (depthwise kernel 2, then 10-group kernel 2) over a group-mean QK skip, Q/K are L2-normalized with a learned per-KV-head key temperature, and a v-shift takes 128 V dims from the current token plus 128 from the previous one; partial RoPE on 64 of 128 dims (theta 5M), no sliding window, KV cache 40 KiB/token in BF16.",
+"n_experts": 16,
+"active_experts": 1,
+"shared_experts": 0,
+"vocab_size": 262272,
+"context_length": 131072,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": true,
+"vision": null,
+"notes": "Zyphra's ZAYA1.5-8B-Diffusion is the ZAYA1-8B backbone (same architecture and pretrained base checkpoint, MoE++ recipe) with the post-training changed so that one set of weights both drafts and verifies: TiDAR-style continued pretraining adds a cross-entropy loss on fully masked blocks, so each forward pass verifies 8 causal positions and fills a 16-mask canvas bidirectionally, 7 drafts per pass, ~2.2 accepted on the prompt packet (3.2 tokens committed per pass) for up to 2.1x faster decode at the same output distribution. The diffusion heads ship in the same 41-shard index and account for its size: a 262,272x2,048 untied diffusion output layer (0.54B) plus a rank-256 Markov correction head (0.13B, DSpark-inspired) give 9,511,905,784 BF16 parameters in all against 8,840,489,464 for the backbone (8.8B official, 1.3B active including the tied embedding and 0.75B excluding it). Routing is top-1 of 16 experts behind a 256-d MLP router whose state is carried across decoder layers, with per-expert balancing biases; both sub-layers use learned residual scaling (scale+bias vectors on the hidden and residual streams), and the tied embedding is reused as the LM head while the diffusion path has its own untied head. Text only, Apache-2.0, 61.1% SWE-bench Verified, vLLM day-0 via the zaya images.",
+"sources": [
+"https://zyphra.com/our-work/zaya1.5-8b-diffusion",
+"https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion",
+"https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion/raw/main/config.json",
+"https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion/resolve/main/model.safetensors.index.json (41-shard BF16 header census: 9,511,905,784 params)",
+"https://arxiv.org/abs/2510.04476",
+"https://arxiv.org/abs/2605.05365",
+"https://github.com/huggingface/transformers/blob/main/src/transformers/models/zaya/modeling_zaya.py"
+],
+"confidence": "verified",
+"attn_bullets": [
+"CCA-2/8 keeps Q, K and V in a shared 128-d-per-head latent (Q 8x128, K 2x128, V 2x128) — attention never up-projects back to 2,048",
+"Two causal convolutions over the 1,280-d QK latents (depthwise k2 + 10-group k2, kernel size cca_time0/cca_time1) supply local mixing; Q/K add a group-mean skip and L2 norm with a learned key temperature",
+"v-shift: each token's V takes 128 dims from its own projection and 128 from the previous token's, so the cache stores K 256 + V 256 per layer",
+"KV cache 40 KiB per token in BF16 across the 40 layers; 131,072-token context, no sliding window"
+],
+"attn_modules": [
+{
+"kind": "gqa",
+"title": "CCA-2/8 — Compressed Convolutional Attention (all 40 layers)",
+"p": {
+"d": 2048,
+"nq": 8,
+"nkv": 2,
+"dh": 128,
+"rope": "partial RoPE 64/128 · θ 5M",
+"qknorm": "QK-norm · learned key temp",
+"cache": "40 KiB/token BF16 (K 256 + V 2×128)"
+},
+"notes": [
+"Q/K/V stay in the 128-d latent — no up-projections to 2,048",
+"conv k2 depthwise + k2 10-group over the 1,280-d QK latents",
+"v-shift: 128 V dims from the previous token join each head",
+"8 Q heads share 2 KV heads (CCGQA), no sliding window"
+]
+}
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",
