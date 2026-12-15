@@ -7370,6 +7370,107 @@ window.MODELS = [
 ]
 },
 {
+"id": "bienenelfe-mini",
+"name": "Bienenelfe-Mini",
+"org": "Aleph Alpha",
+"family": "Bienenelfe",
+"released": "2026-12",
+"license": "Apache-2.0",
+"modality": "text",
+"decoder_type": "MoE",
+"params_total_B": 11.9,
+"params_active_B": 0.65,
+"n_layers": 50,
+"d_model": 1024,
+"d_ff": null,
+"d_ff_moe": 192,
+"n_heads": 20,
+"n_kv_heads": 2,
+"head_dim": 128,
+"attention": "hybrid",
+"attention_detail": "50 GQA layers (20 query heads / 2 KV heads, head_dim 128 — attention width 2,560 = 2.5x d_model 1,024) in a strict 4:1 sliding-to-full interleave: every fifth layer (5, 10, ... 50) is full-context attention and the other 40 are sliding-window over the 512 preceding tokens plus the query token. Only the SWA layers apply RoPE (theta 2,000); the 10 full-attention layers carry no positional encoding at all, so the 262,144-token training length extends further with no RoPE-scaling trick. Queries and keys are RMS-normalised per head (q_norm/k_norm, 128-d); sandwich normalisation (RMSNorm before AND after both the attention and the MoE sublayer, 4 RMSNorms per block).",
+"n_experts": 384,
+"active_experts": 6,
+"shared_experts": 1,
+"vocab_size": 128000,
+"context_length": 262144,
+"norm": "RMSNorm",
+"norm_placement": "sandwich",
+"pos_encoding": "RoPE + NoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": null,
+"notes": "Bienenelfe-Mini is Aleph Alpha's research proxy for Bienenelfe 1.0/1.1 released on its own (12 Dec 2026) with every training stage: 11.9B total / 0.65B active, and the released tensors reproduce the official counts exactly (11,924,513,024 and 645,767,424) from a 50-block, 384-expert layout. It keeps Bienenelfe 1.0's depth, layer pattern, vocabulary, experts and trained context and shrinks only the dimensions (width 2,560 -> 1,024, heads 48/4 -> 20/2, routed-expert FFN 512 -> 192, RoPE base 10,000 -> 2,000), which makes it the atlas's narrowest deep MoE: 384 experts that are each just 192 wide, 6 routed + 1 shared per token, 5.4% activation. Pretrained from scratch on 10T tokens plus 2T mid-training and a 100B long-context stage (54k B200 GPU-hours), Muon on the weight matrices and AdamW on the rest; the base checkpoint is a uniform merge of the last 20 checkpoints, then 8,000 SFT steps and 2,000 RL steps. Router scores are not renormalised (norm_topk_prob false) and carry a learned per-expert bias; zero leading dense layers. HF release is FP8 (E4M3 in 64x64 blocks with F32 scales, dynamic activations) with the embeddings, LM head, all norms and all 50 routers kept in BF16 (12.218 GB over five shards); BF16 RL checkpoints ship as branches (rl-step2000-bf16). Research model - Aleph Alpha explicitly does not intend it for production use.",
+"sources": [
+"https://aleph-alpha.com/downloads/bienenelfe_mini_-_tech_report.pdf",
+"https://aleph-alpha.com/en/blog/bienenelfe-mini/",
+"https://huggingface.co/Aleph-Alpha/Bienenelfe-Mini",
+"https://huggingface.co/Aleph-Alpha/Bienenelfe-Mini/raw/main/config.json",
+"https://huggingface.co/Aleph-Alpha/Bienenelfe-Mini/resolve/main/model.safetensors.index.json (5-shard header census: 11,927,355,424 tensors incl. 2,842,400 F32 scale entries -> 11,924,513,024 params; official active 645,767,424 reproduced by lm_head + 50 x [attn + 6 of 384 experts + shared + router + 4 norms])"
+],
+"confidence": "verified",
+"attention_split": {
+"parts": [
+{
+"name": "SWA",
+"n": 40,
+"type": "sliding",
+"sub": "win 512 · RoPE"
+},
+{
+"name": "Full NoPE",
+"n": 10,
+"type": "global",
+"sub": "no pos enc"
+}
+],
+"pattern": "ssssgssssgssssgssssgssssgssssgssssgssssgssssgssssg",
+"pattern_map": {
+"s": "sliding",
+"g": "global"
+}
+},
+"attn_modules": [
+{
+"kind": "swa",
+"title": "4:1 sliding / full-NoPE — RoPE locally only",
+"p": {
+"variants": [
+{
+"n": 40,
+"name": "sliding GQA",
+"type": "sliding",
+"span": "win",
+"frac": 0.25,
+"spanLabel": "window 513 = current + 512",
+"sub1": "20Q / 2KV × 128 · RoPE θ 2,000",
+"sub2": "attention width 2,560 = 2.5× d_model"
+},
+{
+"n": 10,
+"name": "full-NoPE GQA",
+"type": "global",
+"span": "full",
+"spanLabel": "full 262,144",
+"sub1": "no positional encoding at all",
+"sub2": "every 5th layer (5, 10, … 50)"
+}
+],
+"common": [
+"per-head QK-RMSNorm (q_norm / k_norm, 128-d)",
+"sandwich RMSNorm: pre + post on attention and MoE",
+"router scores not renormalised · learned expert bias"
+],
+"cache": "full layers: 512 el/token unbounded × 10 · sliding capped at 513 tokens"
+},
+"notes": [
+"No attention sink",
+"384 experts × 192 wide — narrowest in atlas"
+]
+}
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",

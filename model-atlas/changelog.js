@@ -1,6 +1,14 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-12-13 09:32",
+  "last_run": "2026-12-14 09:34",
   "entries": [
+    {
+        "date": "2026-12-14",
+        "added": [
+            "bienenelfe-mini"
+        ],
+        "upgraded": [],
+        "note": "Added Bienenelfe-Mini (Aleph Alpha, 11.9B total / 0.65B active, Apache-2.0) — the research proxy Aleph Alpha released on its own on 12 December and the narrowest deep MoE in the atlas: it keeps Bienenelfe 1.0's 50 blocks, 4:1 sliding/full pattern (40 SWA layers with win 513 and RoPE θ 2,000 + 10 full-attention layers with no positional encoding), 384 routed experts top-6 + 1 shared, 128K vocab and 256K trained context, and shrinks only the width (2,560 → 1,024, 48/4 → 20/2 heads, expert FFN 512 → 192), so 0.65B active parameters ride on 192-wide experts — 5.4% activation, the lowest here. The five-shard FP8 release reproduces both official counts to the parameter (11,924,513,024 total, 645,767,424 active) and ships BF16 RL branches; yesterday's run had dismissed the Bienenelfe-Mini-GGUF/SFT repos as 'quants of tracked bienenelfe-1-1', but they are the GGUF and SFT stages of this separate 11.9B model (bienenelfe-1-1 is the 75.1B YASA model), so that skip was reversed. The Dec 13 → 14 window itself was empty — 4,164 newly created HF repos (42-page cursor sweep), the unfiltered likes7d top-40 and trendingScore top-60, 79-org lastModified and both release boards — with only RWKV7-G1n 7.2B/13.3B dated checkpoints (no arch docs, ≤3 likes; standing skip), Cloudflare Clef 2 and FataLabs Rho1 (decision models), Aeonthic Lumen-4 (Gemma-4-26B-A4B re-quants), CVLTAI Eleutheria (Qwen4-35B value-alignment finetune), IceXVII Loom-1 (toy recurrent research checkpoint), Aleph Alpha's GGUF/SFT/RL branches and the usual Qwen4/Swift-Qwen4 quant, merge and abliteration churn considered; WATCH unchanged (Kimi-K3-Base, Prism-pro, MiniMax-M4 and GLM-5.4 still gated, Muse-Spark-Open 200 unchanged) and both partials untouched since Oct 14 / Sep 1."
+    },
     {
         "date": "2026-12-13",
         "added": [
@@ -158,14 +166,6 @@ window.ATLAS_CHANGELOG = {
         ],
         "upgraded": [],
         "note": "Kimi K3.1 Pro (2.8T/104B) added — the WATCH item landed: Moonshot's first K3.1-series flagship ungated Nov 4, replacing Kimi K3's 24 full-attention Gated MLA layers with Gated DSA (lightning indexer 32×128 heads, top-2048 of 1M tokens), plus MoonViT-V2 vision tower and MXFP4-weight/MXFP8-activation QAT quantization; verified against config.json + 96-shard index (1.561 TB). Ripple 65B Preview added — Ricursive Intelligence's debut (repo created Nov 4 02:41Z, minutes after the previous run's sweep): a deliberately dense — not MoE — 65B trained on 12T tokens, thin-and-deep 5120-d × 80-layer PeriNorm backbone with a 4:1 SWA(1024):global-NoPE hybrid, gated attention, value residuals and FFN clamping; Terminal-Bench 2.1 80.5 tops Reflection Beam 501B at ~1/8 the parameters. Sweeps otherwise quiet: Hy-Nomas / MiniMax-M3.1-Flash / LFM3-VL-2B / Ling-3.1-flash-1019 touches = docs/eval-results only; Kimi-K3-Base and Muse-Spark gates unchanged; both partials (LLaDA2.2-flash, DeepSeek-V4-Flash-Vision-Exp) unchanged."
-    },
-    {
-        "date": "2026-11-04",
-        "added": [
-            "ltx-2-5"
-        ],
-        "upgraded": [],
-        "note": "LTX-2.5 (22B) added — Lightricks' open-weights native video+audio world model (Aug 11 2026), closing a 22-run WATCH: the HF repo is gated:auto, but the Fibo-2.0 precedent applies — official ltx-core configurators + diffusers transformer_ltx2.py give the config constants, and unsloth's open mirror of the original BF16 single-file checkpoints gave exact tensor geometry (48 dual-stream blocks: 4096-d video + 2048-d audio, all attention head-gated, per-block bidirectional a2v/v2a cross-attn, custom Gemma-4-12B text encoder with 8-block register connectors; measured 21,004,025,600 DiT params). Nov-3→Nov-4 sweeps otherwise quiet: SenseNova-6.8-Code2Video skipped (Qwen3.8-27B finetune, config identical to tracked qwen3-8-27b), Kimi-K3.1-Pro weights promised 'by Nov 4' still gated 401 (WATCH), Beam Nov-3 touch = eval docs only (no tech report), tracked-repo touches (Ling-3.1-flash, LFM3-1.7B, LFM2.5-24B, MiniCPM-V-4.7) all byte-match their entries."
     }
 ]
 };
