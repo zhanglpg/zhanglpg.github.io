@@ -7471,6 +7471,133 @@ window.MODELS = [
 ]
 },
 {
+"id": "nex-n3-266b-base",
+"name": "Nex N3-266B-Base",
+"org": "Shanghai Innovation Institute",
+"family": "Nex N3",
+"released": "2026-12",
+"license": "Apache-2.0",
+"modality": "text",
+"decoder_type": "MoE",
+"params_total_B": 265.4,
+"params_active_B": 13.8,
+"n_layers": 43,
+"d_model": 4096,
+"d_ff": 14336,
+"d_ff_moe": 2048,
+"n_heads": 64,
+"n_kv_heads": 1,
+"head_dim": 512,
+"attention": "sparse",
+"attention_detail": "43 layers: 2 sliding-window layers (window 128) then 21 CSA / 20 HCA alternating — CSA (4:1 learned compressor) uses a 64-head × 128-d lightning indexer selecting the top-512 compressed entries, HCA (128:1) is dense over all compressed entries; 64 query heads × 512-d over a single shared K=V head (n_kv 1), q-LoRA 1,024, 8 output groups × 1,024 LoRA, per-head attention sinks; partial RoPE on 64 of 512 dims (θ 10,000), compressed branches use YaRN ×16 at θ 160,000. First 3 layers dense (d_ff 14,336), MoE from layer 3.",
+"n_experts": 256,
+"active_experts": 6,
+"shared_experts": 1,
+"vocab_size": 129280,
+"context_length": 1048576,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "partial-RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": null,
+"notes": "Nex N3-266B-Base is Shanghai Innovation Institute's (SII) from-scratch 265.4B/13.8B MoE — 43 layers (3 dense + 40 MoE), trained on 15.8T tokens in two months (7.5T at 64K, 4.9T at 256K, 3.0T at 1M, 400B annealing at 1M) with a 1M-token context. It is built on the DeepSeek-V4-Flash learned-indexer CSA/HCA skeleton with three changes: the first three hash-routed MoE layers become dense SwiGLU (14,336), the Sinkhorn mHC is replaced by Identity HC (4 residual streams: per-sublayer sigmoid read-mix + 2σ write-back, no stream-mixing matrix), and the MTP module is omitted. MoE: 256 routed experts (top-6) + 1 shared, 2,048-wide, router softmax with noaux_tc bias balancing and routed scale 1.5; SwiGLU is clamped (gate ≤ 10, up ±10). BF16 release — 107 shards, full tensor census 265,432,180,897 params (official 265.4B), 13.8B active = every non-expert parameter + 6 of 256 experts. The pre-annealing nex-agi/Nex-N3-266B-Phase3 checkpoint is the family's sibling; base model (not instruction-tuned), Apache-2.0.",
+"sources": [
+"https://github.com/sii-nex/Nex-N3-266B-Base/blob/main/report.pdf",
+"https://github.com/sii-nex/Nex-N3-266B-Base",
+"https://huggingface.co/nex-agi/Nex-N3-266B-Base",
+"https://huggingface.co/nex-agi/Nex-N3-266B-Base/raw/main/config.json",
+"https://huggingface.co/nex-agi/Nex-N3-266B-Base/resolve/main/model.safetensors.index.json (107-shard BF16 header census: 265,432,180,897 params = 257,698,037,760 experts + 4,599,123,136 attn + 1,059,061,760 embed/lm_head + 1,006,632,960 shared + 570,435,584 dense FFN + 261,464,576 compressors + 225,730,176 indexers + 11,273,052 Identity HC)"
+],
+"confidence": "verified",
+"dense_first_layers": 3,
+"attention_split": {
+"parts": [
+{
+"name": "CSA",
+"n": 21,
+"type": "CSA",
+"sub": "top-512"
+},
+{
+"name": "HCA",
+"n": 20,
+"type": "HCA",
+"sub": "ratio 128"
+},
+{
+"name": "SW",
+"n": 2,
+"type": "SW",
+"sub": "win 128"
+}
+],
+"pattern": "??CHCHCHCHCHCHCHCHCHCHCHCHCHCHCHCHCHCHCHCHC",
+"pattern_map": {
+"C": "CSA",
+"H": "HCA",
+"?": "SW"
+}
+},
+"attn_modules": [
+{
+"kind": "csa",
+"title": "CSA — Compressed Sparse Attention (21 layers)",
+"p": {
+"d": 4096,
+"nh": 64,
+"qlora": 1024,
+"m": 4,
+"topk": 512,
+"win": 128,
+"og": 8,
+"olora": 1024,
+"cache": "CSA cache/token: C_comp ~128 el (512-d entry per 4 tokens) + indexer ~32 el amortized + 128 × 512 ring — BF16"
+},
+"notes": [
+"indexer scores 4:1-compressed blocks, not raw tokens",
+"shared K=V: one 512-d entry is both key and value (n_kv 1)",
+"query latent shared by main attention and indexer",
+"RoPE(−i) output: relative, not absolute, position",
+"CSA at 1-indexed blocks 3,5,…,43 (21 of 43)"
+]
+},
+{
+"kind": "hca",
+"title": "HCA — Heavily Compressed Attention (20 layers)",
+"p": {
+"d": 4096,
+"nh": 64,
+"qlora": 1024,
+"m": 128,
+"win": 128,
+"og": 8,
+"olora": 1024,
+"cache": "HCA cache/token: 1×512 compressed entry per 128 tokens (~4 el/token amortized) + 128-token raw window ring"
+},
+"notes": [
+"alternates with CSA — near-free global context on half the stack",
+"same query path, sinks and grouped W_O as CSA",
+"no indexer: dense softmax over all compressed entries",
+"HCA at 1-indexed blocks 4,6,…,42 (20 of 43)"
+]
+}
+],
+"residual": {
+"kind": "mhc",
+"streams": 4,
+"note": "Identity HC — 4 streams, no mixing"
+},
+"attn_bullets": [
+"per-head sink logits: a head can attend to nothing (softmax mass < 1)",
+"indexer k^I compressed 4:1 to 128-d (256-d compressor) · 64 heads × 128-d, top-512",
+"first 3 blocks dense SwiGLU 14,336 (DeepSeek-V4-Flash hash-routes them); no MTP module",
+"Identity HC: 4 residual streams, σ read-mix + 2σ write-back per sublayer, no Sinkhorn",
+"router: softmax scoring with noaux_tc bias (V4-Flash uses sqrt-softplus) · routed scale 1.5",
+"SwiGLU gate clamp 10 · BF16 release: 107 shards, 265,432,180,897 params"
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",

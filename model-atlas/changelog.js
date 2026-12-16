@@ -1,6 +1,18 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-12-14 09:34",
+  "last_run": "2026-12-16 09:34",
   "entries": [
+    {
+        "date": "2026-12-16",
+        "added": [],
+        "upgraded": [],
+        "note": "Checked — no changes. The Dec 15 09:38 → Dec 16 09:23 CST window (4,816 newly created HF repos via a 97-page cursor sweep, unfiltered likes7d top-40 / trendingScore top-60, 81-org lastModified, both release boards, WATCH and partial probes) held no archivable release: the hub was still a DeepSeek-V4.1-Flash-1214 packaging wave (uncensored/Obliterated/GGUF/EXL3 quants of either a weight-only refresh or tracked models), NVIDIA's Nemotron 3.5 Decision 8B (8.49B single-forward structured scorer) and Kreflux-Reward-9B (232 likes, a Qwen3.5-9B scalar reward model) landed in the decision-model / reward-model utility classes the atlas skips, and the rest was derivative or out of scope: internlm Sage-Decision-1.5 (5 decision models) + Sage-Med (medical finetune of Intern-S2-Preview), tencent LIVoice-Simul-4B (audio), OpenMOSS VideoGym-LTX-2.3 (LTX-2.3 SFT), Cosmos3-H-Dreams (surgical-robotics world-model finetune), Feather-3B-Ternary (quant of the skipped Nanbeige4.3-3B), WM1 (251M) and the Qwen4 quant/merge churn. Considered and held back: Ostris MGIT (preview) — a 7.77B masked-generative image transformer (MaskGIT-style discrete FSQ codes + 129M DI16 tokenizer, on a fine-tuned HiDream-O1 Qwen3-VL stack; the gallery's first non-diffusion text-to-image architecture) but an explicitly unfinished 'architecture preview' whose weights will change, 5 likes at first sweep — revisit when training completes. WATCH unchanged: Kimi-K3-Base, Prism-pro, MiniMax-M4 and GLM-5.4 still 401, Muse-Spark-Open 200 unchanged, reflection untouched since Dec 9; both partials (LLaDA2.2-flash, DeepSeek-V4-Flash-Vision-Exp) unchanged."
+    },
+    {
+        "date": "2026-12-15",
+        "added": ["nex-n3-266b-base"],
+        "upgraded": [],
+        "note": "Added Nex N3-266B-Base (Shanghai Innovation Institute, 265.4B total / 13.8B active, Apache-2.0) — SII's from-scratch 43-layer MoE (3 dense + 40 MoE), trained on 15.8T tokens in two months up to a native 1M-token context: it keeps DeepSeek-V4-Flash's learned-indexer CSA/HCA skeleton (2 SWA layers win 128 then alternating 21 CSA top-512 / 20 HCA 128:1, 64 query heads over a single shared 512-d K=V head, q-LoRA 1,024, 8 output groups × 1,024, per-head sinks, partial RoPE 64/512) with three changes — the first three hash-routed MoE layers become dense SwiGLU (14,336), Sinkhorn mHC is replaced by Identity HC (4 residual streams, σ read-mix + 2σ write-back, no mixing matrix) and the MTP module is omitted; 256 routed experts top-6 + 1 shared (2,048), vocab 129,280. BF16 release — 107 shards, full tensor census 265,432,180,897 params = official 265.4B; the pre-annealing Phase3 checkpoint is the family sibling. Recovered: the Dec-15 run built models.js + arch-details + the SVG dumps, then died before changelog/commit; build, checks and screenshots were re-run on those stored artifacts. The Dec 14 → 15 window was otherwise a DeepSeek-V4.1-Flash-1214 packaging wave (weight-only refresh — config.json byte-identical to tracked V4.1-Flash-1017 — plus uncensored/GGUF/EXL3 quants), Ideogram 4.6 LoRAs, Qwen4 churn and finetunes (SelfForge-35B on Qwen4, Thomson-1.1-Small on Qwen3.8-27B, MOSS-TARD embeddings), with WATCH unchanged."
+    },
     {
         "date": "2026-12-14",
         "added": [
@@ -149,23 +161,6 @@ window.ATLAS_CHANGELOG = {
         ],
         "upgraded": [],
         "note": "Added ByteDance Seed Cola2 (8.77B, verified) — the atlas's first continuous-latent hierarchical diffusion LM (arXiv 2610.31305, weights Nov 6): a dynamic-compression VAE segments text into 1–8-token spans via an aux-loss-free cosine boundary scorer and maps each to a variational 64-d latent; a 4.04B block-causal flow-matching DiT (34 layers, per-block SiLU-MLP AdaLN, 8-step Euler + CFG 10) denoises 8-latent blocks; a Qwen3-4B-shaped 36L GQA decoder realizes spans with negative CFG (−0.9 → 0.1·cond + 0.9·latent-dropped) and re-encodes committed text as latent feedback. Trained 346.03B OLMo-2 tokens from Qwen3-4B-Base init, released deliberately unconverged yet beating Llama-3-8B on HellaSwag/StoryCloze with 43× fewer tokens. FP32 release measured per component from all 8 shard headers (DiT 4,038,996,032 + VAE/decoder 4,729,023,881); the param gate gained an explicit printed param_check_exempt flag for such two-stack systems (precedent: the video-gen exemption). Considered and skipped: NousResearch Arete-27B (SFT value-alignment finetune of tracked Qwen3.8-27B, README states no architectural change), PrunaAI P-H3-Image (distill of tracked MiniMax-H3), SeeMoss-Genesis (MOSS-Image anime finetune), internlm Sage-SciPerception (projector-family science adapters), nvidia Flora-* (Qwen3.5-27B robotics finetunes), sensenova U1.5-MoT-TailSteer (finetune of the previously-adjudicated-skipped MoT parent), ZelligeAI Tessera-27B-B-CJK-RL (RL finetune of Qwen3.8-27B), ByteDance ERNIE-BF16 sibling + usual quant/repack churn; WATCH gates (Kimi-K3-Base, Muse-Spark, Beam report, Prism-pro) and both partials unchanged."
-    },
-    {
-        "date": "2026-11-06",
-        "added": [
-            "ernie-5-5-flash-base"
-        ],
-        "upgraded": [],
-        "note": "Added Baidu ERNIE 5.5 Flash Base (280B/14B, confidence verified) — the pre-training-only efficiency flagship whose weights landed Nov 2–5 in a repo created Oct 21 as a placeholder (invisible to every createdAt sweep since; caught today via likes7d #38 + a baidu org sweep): 43 layers = 37 HCA (128:1 gated learned compression, single 512-d K=V entry per 128-token block) + 6 MLA+DSA full-context layers, 512-expert top-10 Multi-Router Latent MoE with dual sigmoid routers, ECHO final-layer predictor replacing MTP, 4-stream mHC residuals, MultiMax piecewise-temperature head, SiTU-GLU, FP8-E4M3 release; verified against config.json + 128-shard index + README + 3 arXiv papers. Considered and skipped: IndexTeam Index-Translate-Omni-35B (translation-utility family, no root config), nvidia MetricTrail (visual-odometry CV research, no LLM weights), allenai Molmo2-4B-tb/maniflow-tb (robotics finetunes of a Dec-2025 base), webAI TwIL-8B (GRPO finetune of Granite 4.2), Viggle-Remake (MiniMax-H3 LoRA), gemma-4-26B-A4B quant dry-run + Elliott9444 Muse-Glimmer mirror (derivatives/mirrors of tracked lines), vllm-project Kimi-K3.1-Pro-pruned75 (pruning research on yesterday's add), plus the usual quant/finetune/repack churn. WATCH gates unchanged (Kimi-K3-Base + Muse-Spark HF still 401, no reflection Beam report/1.1, no FrancisRing Prism-pro); both partials (LLaDA2.2-flash, DeepSeek-V4-Flash-Vision-Exp) unchanged; tracked-entry touches (Qwen3.8-27B/Flash-Next card theme fix, K3.1 encoding_k3.py, Ripple server-config) are docs/runtime only."
-    },
-    {
-        "date": "2026-11-05",
-        "added": [
-            "kimi-k3-1-pro",
-            "ripple-65b-preview"
-        ],
-        "upgraded": [],
-        "note": "Kimi K3.1 Pro (2.8T/104B) added — the WATCH item landed: Moonshot's first K3.1-series flagship ungated Nov 4, replacing Kimi K3's 24 full-attention Gated MLA layers with Gated DSA (lightning indexer 32×128 heads, top-2048 of 1M tokens), plus MoonViT-V2 vision tower and MXFP4-weight/MXFP8-activation QAT quantization; verified against config.json + 96-shard index (1.561 TB). Ripple 65B Preview added — Ricursive Intelligence's debut (repo created Nov 4 02:41Z, minutes after the previous run's sweep): a deliberately dense — not MoE — 65B trained on 12T tokens, thin-and-deep 5120-d × 80-layer PeriNorm backbone with a 4:1 SWA(1024):global-NoPE hybrid, gated attention, value residuals and FFN clamping; Terminal-Bench 2.1 80.5 tops Reflection Beam 501B at ~1/8 the parameters. Sweeps otherwise quiet: Hy-Nomas / MiniMax-M3.1-Flash / LFM3-VL-2B / Ling-3.1-flash-1019 touches = docs/eval-results only; Kimi-K3-Base and Muse-Spark gates unchanged; both partials (LLaDA2.2-flash, DeepSeek-V4-Flash-Vision-Exp) unchanged."
     }
 ]
 };
