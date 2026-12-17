@@ -7598,6 +7598,129 @@ window.MODELS = [
 ]
 },
 {
+"id": "metadlm-35b-a3b",
+"name": "MetaDlm-35B-A3B",
+"org": "Metask Lab",
+"family": "MetaDlm",
+"released": "2026-12",
+"license": "Apache-2.0",
+"modality": "multimodal",
+"decoder_type": "MoE",
+"params_total_B": 35.04,
+"params_active_B": 3,
+"n_layers": 40,
+"d_model": 2048,
+"d_ff": null,
+"d_ff_moe": 512,
+"n_heads": 16,
+"n_kv_heads": 2,
+"head_dim": 256,
+"attention": "hybrid",
+"attention_detail": "10 × [3 Gated DeltaNet → 1 Qwen Sparse Attention] blocks over 40 layers: 30 GDN linear layers (16 QK / 32 V heads × 128, short conv k4, fp32 recurrent state) plus 10 QSA sparse layers (16 Q / 2 KV × 256, sigmoid output gate, partial RoPE 64/256 with interleaved mRoPE 11/11/10; lightning indexer 4 Q / 1 shared K head × 128 selects 512 blocks = 2,048 tokens, compress ratio 4). The base Qwen4-35B-A3B weights are frozen (0 B mutated); an OVERTONE read-only block-diffusion drafter shadows all 40 layers with rank-64 low-rank adapters — 30 GDN adapters (bidirectional right-conv k3 + 3 block-softmax scalar banks), 10 QSA adapters, MoE router and shared-expert adapters — and proposes 16-token blocks that one forward pass of the intact base verifies.",
+"n_experts": 256,
+"active_experts": 8,
+"shared_experts": 1,
+"vocab_size": 248320,
+"context_length": 1048576,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "partial-RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": {
+"encoder": "Qwen4 ViT (27 layers, hidden 1,152, 16 heads, patch 16)",
+"encoder_params_B": 0.4,
+"fusion": "adapter",
+"notes": "SigLIP-so400m-shaped tower: 27 layers, 1,152 hidden, 4,304 FFN, GELU-tanh, patch 16, temporal patch 2, 2x2 spatial merge projecting into the 2,048-dim decoder; 2,304 learned position embeddings; up to 224K video tokens."
+},
+"notes": "Metask Lab's MetaDlm-35B-A3B is a decoupled dual-stream block-diffusion LM grafted onto the frozen Qwen4-35B-A3B (0 B base weight mutation): the 35.04B / 3B-active backbone is untouched and the read-only OVERTONE drafter adds just 96.03M params — an 83.40M (781 BF16 tensors) 40-layer rank-64 low-rank shadow of the 30 GDN + 10 QSA blocks (with bidirectional right-conv k3 and 3 block-softmax history scalar banks per GDN adapter, plus MoE router/shared-expert adapters) and a 12.63M (16-tensor) GRU coupled block sampler — that proposes 16-token blocks (8/4 also supported) verified in one forward pass of the intact base, so the output distribution is exactly the base model's. Three serving modes: exact (strict distribution verification, 2.04×–2.37× pure-decode speedup at 4K–512K context), fast (small probability tolerance), auto (16-token drafting under 768K/single-request, switching to a 4-token lightweight gear for batched traffic — 3,265.6 tok/s peak on 1×H200 at 32 concurrent). An optional 14.25M phase-gate formatting adapter (260 tensors) ships disabled by default. The unified BF16 index is 113,838,691,496 B = 56.92B params: the 56.82B Qwen4 base (incl. its 20B n-gram table at layer 2 and 1-layer MTP) + 83.40M + 12.63M; 1M context (20.69 GiB hybrid cache), 27-layer ViT inherited unchanged (up to 224K video tokens). Claims the #1 9-suite diffusion-LM score (72.32 vs Clover 35B's 70.24), Apache-2.0.",
+"sources": [
+"https://huggingface.co/metask-ai/MetaDlm-35B-A3B/resolve/main/TECHNICAL_REPORT.pdf",
+"https://github.com/metask-ai/MetaDlm",
+"https://huggingface.co/metask-ai/MetaDlm-35B-A3B",
+"https://huggingface.co/metask-ai/MetaDlm-35B-A3B/raw/main/README.md",
+"https://huggingface.co/metask-ai/MetaDlm-35B-A3B/raw/main/config.json",
+"https://huggingface.co/metask-ai/MetaDlm-35B-A3B/resolve/main/model.safetensors.index.json (unified 2,263-tensor index 113,838,691,496 B = 1,466 base + 781 block_diffusion + 16 coupled_sampler; diffusion_stream.safetensors header 83,399,528 params, coupled_sampler 12,634,112, phase_gate_stream 14,254,080 — all BF16)"
+],
+"confidence": "verified",
+"attention_split": {
+"parts": [
+{
+"name": "Gated DeltaNet",
+"n": 30,
+"type": "linear",
+"sub": "16QK/32V × 128 · conv 4"
+},
+{
+"name": "QSA sparse",
+"n": 10,
+"type": "sparse",
+"sub": "16Q/2KV × 256"
+}
+],
+"pattern": "lllslllslllslllslllslllslllslllslllsllls",
+"pattern_map": {
+"l": "linear",
+"s": "sparse"
+}
+},
+"attn_modules": [
+{
+"kind": "deltanet",
+"title": "Gated DeltaNet (30 layers)",
+"p": {
+"d": 2048,
+"kh": 16,
+"vh": 32,
+"dh": 128,
+"conv": 4,
+"proj": "in_proj_qkv 2048 → 8192 · in_proj_z → gate",
+"projSub": "split projections · in_proj_b / a → β, α",
+"qsub": "L2 norm",
+"vsub": "32 × 128",
+"update": "S ← e^g·S + β·k⊗(v − (e^g S)ᵀk)",
+"decayName": "per-head decay α = e^g",
+"decaySub": "g = −e^A · softplus(a + bias)",
+"beta": "β = σ(b) per v-head",
+"out": "o = qᵀS → RMSNorm ⊗ SiLU(z)",
+"outSub": "→ out_proj",
+"cacheline": "no KV cache on linear layers — state 32×128×128 ≈ 0.52M el (fp32) + conv 4×8192"
+}
+},
+{
+"kind": "msa",
+"title": "QSA — Qwen Sparse Attention (10 layers)",
+"p": {
+"d": 2048,
+"nq": 16,
+"nkv": 2,
+"dh": 256,
+"iheads": 4,
+"idim": 128,
+"topk": 512,
+"block": 4,
+"budget": 2048,
+"group": 8,
+"blockSub": "block-level scoring",
+"qsub": "per-head QK-norm · partial RoPE 64/256",
+"cache": "indexer MQA: 4 Q heads / 1 shared K head × 128 — 4-token micro-blocks, 512 blocks"
+},
+"notes": [
+"block-level selection instead of per-token top-k",
+"full_attention_interval 4 — every 4th layer",
+"sigmoid output gate on the attention result"
+]
+}
+],
+"attn_bullets": [
+"OVERTONE dual stream: base Qwen4-35B-A3B frozen (0 B mutated) + 96.03M read-only block-diffusion drafter (83.40M 40-layer rank-64 shadow adapters + 12.63M GRU sampler)",
+"Drafter mirrors the 3:1 stack: 30 GDN adapters (bidir right-conv k3 + 3 block-softmax scalars) + 10 QSA adapters + MoE router / shared-expert adapters",
+"Drafts 16 tokens per block (8/4 supported); exact / fast / auto verification — 4-token gear for batched or ≥768K-context traffic",
+"N-gram embeddings: 10M bigram/trigram entries (20B params) at layer 2 — inherited unchanged from Qwen4",
+"Optional 14.25M phase-gate formatting adapter (disabled by default); 1M context, 20.69 GiB hybrid cache"
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",
