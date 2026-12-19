@@ -7721,6 +7721,397 @@ window.MODELS = [
 ]
 },
 {
+"id": "mistral-5-nano-preview",
+"name": "Mistral 5 Nano Preview",
+"org": "Mistral AI",
+"family": "Mistral 5",
+"released": "2026-12",
+"license": "Mistral 5 Ecosystem Open-Weight License",
+"modality": "multimodal",
+"decoder_type": "MoE",
+"params_total_B": 95.2,
+"params_active_B": 6.7,
+"n_layers": 40,
+"d_model": 3072,
+"d_ff": 12288,
+"d_ff_moe": 4096,
+"moe_latent_dim": 768,
+"n_heads": 16,
+"n_kv_heads": 1,
+"head_dim": 256,
+"attention": "hybrid",
+"attention_detail": "40-block hybrid (72-symbol pattern): 32 Gated DeltaProduct (GDP) linear layers + 8 DSA sparse-MQA layers, NoPE on every layer (no rotary anywhere). GDP: 24 qk / 24 v heads (qk 128, v 64), 3 Householder updates per token (wk 9216 / wv 4608 / w_beta 72 = 3 sets), depthwise conv k4 on q/k/v, per-head decay g = −e^A·softplus(w·h+b), L2 q/k norm, SiLU-gated RMSNormGated output (wo_gate 1536); fp32 state 24×128×64. Sparse MQA: 16 Q heads × 256 over ONE shared 256-d K head and 256-d V head; 4-head × 128 lightning indexer (q from hidden via q_input_norm, 1 shared 128-d k via k_norm LayerNorm, ReLU scores) selects top-2,048 tokens per query, FP8 indexer KV. FFN: 4 dense blocks (0,1,38,39; d_ff 12,288), 8 attention-only blocks, 28 latent-MoE blocks (512 experts top-10 + 1 shared: down 3072→768 + RMSNorm, experts 768→4096→768, up 768→3072; clamped squared-ReLU with tanh clamp 16; sigmoid router, bias in score space, routed scale 3.16). 3-stream wide residual (sigmoid write ×2, forget-gated retention with max forget 0.1, sigmoid read mix).",
+"n_experts": 512,
+"active_experts": 10,
+"shared_experts": 1,
+"vocab_size": 262144,
+"context_length": 1048576,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "NoPE",
+"activation": "ReLU² (clamp 16)",
+"tie_embeddings": false,
+"vision": {
+"encoder": "Pixtral ViT (30L/2048d)",
+"encoder_params_B": 1.67,
+"fusion": "adapter",
+"notes": "Pixtral-style native-resolution encoder, measured 1,637,107,712 params from safetensors headers: 30 layers, 2048-d, 16 heads × 128, SwiGLU FFN 6144, patch 14 conv (3×14×14), image up to 1540 px. 2×2 spatial-merge patch merger (8192→2048, 16.8M) + pre-projector RMSNorm + adapter (w_in 2048→3072, w_out 3072→3072, 15.7M); total 1.6696B. Kept BF16."
+},
+"notes": "Mistral's first open-weight Mistral 5 model and the first model jointly pretrained with NVIDIA through the Nemotron Coalition — a 95.2B-total / 6.7B-active hybrid linear+sparse-attention MoE that serves on one H100/H200. The decoder is 40 blocks (from a 72-symbol M/E/· pattern) of Gated DeltaProduct linear attention (32 layers: delta rule with 3 Householder updates per token, q/k/v short conv k4, per-head softplus decay, SiLU-gated output) plus DSA sparse-MQA (8 layers: 16 Q heads × 256 over one shared 256-d K/V head, 4-head lightning indexer selecting top-2,048 tokens), NoPE throughout. FFN layout: 4 dense blocks (d_ff 12,288), 28 latent-MoE blocks (512 routed experts top-10 + 1 shared operating in a 768-d latent: 3072→768 down, 768→4,096→768 experts, 768→3072 up, clamped squared-ReLU clamp 16), 8 attention-only blocks; 3-stream wide residual connections with forget-gated retention (max forget 0.1). Ships with a 3-token MTP drafter (1 sparse-MoE layer, 3.30B) and a 1.637B Pixtral encoder (+16.8M merger, 15.7M adapter = 1.67B vision). Census: 100.20B logical params across 4 shards / 63.28 GB — routed experts packed MXFP4 (2 values per U8 byte + E8M0 scales), rest BF16 with FP32 qscale metadata; the official 95.2B is the census less MTP and vision. Native 1M context, 262,144-token n4-v6 vocab, reasoning effort low/high/max, ~50 languages; AA Intelligence Index v5.0.2 35.7 (Max). License is modified MIT with a commercial-license trigger above $1B revenue or for Model-as-a-Service.",
+"sources": [
+"https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+"https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/raw/main/README.md",
+"https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/raw/main/params.json",
+"https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/resolve/main/consolidated.safetensors.index.json (metadata.total_size 63,283,851,710 B; 4-shard safetensors header census: 100.20B logical params = 90.19B decoder routed experts + 3.30B MTP + 2.21B attention + 1.67B vision + 0.73B shared experts + 0.31B dense FFN + 1.61B embed/output + 0.18B routers/norms)",
+"https://github.com/mistral/Mistral5-NemoChonk-Preview (vLLM reference: vllm/models/mistral/mistral_large5/nvidia/{model,gdp,sparse_mqa,moe,wide_residual,indexer}.py + common/layer_pattern.py)",
+"https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/raw/main/LICENSE.md"
+],
+"confidence": "verified",
+"attention_split": {
+"parts": [
+{
+"name": "Gated DeltaProduct",
+"n": 32,
+"type": "linear",
+"sub": "Δ-rule ×3 · conv 4"
+},
+{
+"name": "Sparse MQA",
+"n": 8,
+"type": "sparse",
+"sub": "top-2048 · 16Q/1KV"
+}
+],
+"pattern": "gggsgggsggggsggggsggggsggggsggggsgggsggg",
+"pattern_map": {
+"g": "linear",
+"s": "sparse"
+}
+},
+"attn_modules": [
+{
+"kind": "deltanet",
+"title": "GDP — Gated DeltaProduct (32 layers)",
+"p": {
+"d": 3072,
+"kh": 24,
+"vh": 24,
+"dh": 128,
+"vd": 64,
+"conv": 4,
+"proj": "wq 3072→3072 · wk/wv → 3× Householder sets",
+"projSub": "w_beta → 72 (24×3) · w_decay → 24 · q/k/v conv k4",
+"qsub": "L2 norm",
+"vsub": "24 × 64 · 3 steps",
+"update": "S ← e^g·S + β·k⊗(v − (e^g S)ᵀk) ×3",
+"decayName": "per-head decay α = e^g",
+"decaySub": "g = −e^A · softplus(a + bias)",
+"beta": "β = σ(b) per head × 3",
+"out": "o = qᵀS → RMSNormGated ⊗ SiLU(gate)",
+"outSub": "wo_gate 3072→1536 · wo 1536→3072",
+"cacheline": "no KV cache — fp32 state 24×128×64 per layer (196,608 el) + q/k/v conv states (k4)"
+},
+"notes": [
+"3 generalized Householder (Δ-product) updates per token",
+"3 separate k/v/beta sets — wk 9216 · wv 4608 rows",
+"output gate mamba2-style: RMSNormGated(SiLU) with wo_gate",
+"decay per head: softplus, no lower-bound clamp (Flash: −20)"
+]
+},
+{
+"kind": "gqa",
+"title": "Sparse MQA — 16 Q / 1 KV × 256 (8 layers)",
+"p": {
+"d": 3072,
+"nq": 16,
+"nkv": 1,
+"dh": 256,
+"rope": "NoPE · no rotary",
+"cache": "K 256 + V 256 per sparse layer; FP8 row 528 B/token/layer; indexer k^I 128-d FP8"
+},
+"notes": [
+"MQA: all 16 Q heads share one 256-d K head + one 256-d V head",
+"no qk-norm and no output gate on the sparse path",
+"top-2,048 tokens per query from the 4-head DSA indexer (panel below)"
+]
+},
+{
+"kind": "dsaidx",
+"title": "DSA lightning indexer — top-2,048 tokens (every sparse layer)",
+"p": {
+"iheads": 4,
+"idim": 128,
+"topk": 2048,
+"qlabel": "h (3072) · q_input_norm",
+"keynorm": "LN",
+"note": "FP8 indexer · q^I from hidden h, one shared 128-d k^I",
+"maskNote": "mask → MQA attends only the selected 2,048 tokens",
+"cache": "indexer k^I 128-d FP8, 1 shared head per token · FP8 KV cache option (dsa.fp8_kv_cache)"
+},
+"notes": [
+"4 indexer heads × 128, ReLU(q^I·k^I) weighted sum",
+"every sparse layer owns its indexer (no IndexShare)"
+]
+}
+],
+"attn_bullets": [
+"3-stream wide residual: σ-gated write (×2), forget-gated retention (max 0.1), σ read-mix; readout before final norm",
+"LatentMoE: 3072→768 down + RMSNorm, experts 768→4,096→768, 768→3072 up — 512 top-10 + 1 shared",
+"FFN map: 4 dense blocks (d_ff 12,288) at blocks 0,1,38,39 · 28 MoE · 8 attention-only",
+"MTP: 1 sparse-MoE layer, depth 3 (3-token speculative decode) — 3.30B inside the checkpoint",
+"Census 100.20B logical (4 shards, 63.28 GB): experts MXFP4-packed; rest BF16 + FP32 qscale; official 95.2B excludes MTP + vision",
+"Only the 8 sparse layers cache KV (256-d K + 256-d V; FP8 528 B/row); GDP layers keep a fp32 24×128×64 state",
+"NoPE decoder — no rotary anywhere; position from causal mask, GDP conv/recurrence",
+"Pixtral tower 1.637B + 16.8M merger + 15.7M adapter (1.67B), up to 1540 px, 2×2 merge"
+]
+},
+{
+"id": "mistral-5-flash-preview",
+"name": "Mistral 5 Flash Preview",
+"org": "Mistral AI",
+"family": "Mistral 5",
+"released": "2026-12",
+"license": "Mistral 5 Ecosystem Open-Weight License",
+"modality": "multimodal",
+"decoder_type": "MoE",
+"params_total_B": 422.1,
+"params_active_B": 24.1,
+"n_layers": 52,
+"d_model": 5632,
+"d_ff": 22528,
+"d_ff_moe": 7168,
+"moe_latent_dim": 1536,
+"n_heads": 32,
+"n_kv_heads": 1,
+"head_dim": 256,
+"attention": "hybrid",
+"attention_detail": "52-block hybrid (92-symbol pattern): 40 Gated DeltaProduct (GDP) linear layers + 12 DSA sparse-MQA layers, NoPE on every layer. GDP: 40 qk / 40 v heads (qk 128, v 64), 3 Householder updates per token (wk 15360 / wv 7680 / w_beta 120 = 3 sets), depthwise conv k4 on q/k/v, per-head decay g = −e^A·softplus(w·h+b) clamped at −20, L2 q/k norm, SiLU-gated RMSNormGated output (wo_gate 2560); fp32 state 40×128×64. Sparse MQA: 32 Q heads × 256 over ONE shared 256-d K head and 256-d V head; 8-head × 128 lightning indexer (q from hidden via q_input_norm, 1 shared 128-d k via k_norm LayerNorm, ReLU scores) selects top-2,048 tokens per query, FP8 indexer KV. FFN: 4 dense blocks (0,1,50,51; d_ff 22,528), 12 attention-only blocks, 36 latent-MoE blocks (512 experts top-10 + 1 shared: down 5632→1536 + RMSNorm, experts 1536→7168→1536, up 1536→5632; clamped squared-ReLU with tanh clamp 16; sigmoid router, bias in logit space, routed scale 3.16). 3-stream wide residual (sigmoid write ×2, forget-gated retention with max forget 0.1, sigmoid read mix).",
+"n_experts": 512,
+"active_experts": 10,
+"shared_experts": 1,
+"vocab_size": 262144,
+"context_length": 1048576,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "NoPE",
+"activation": "ReLU² (clamp 16)",
+"tie_embeddings": false,
+"vision": {
+"encoder": "Pixtral ViT (30L/2048d)",
+"encoder_params_B": 1.7,
+"fusion": "adapter",
+"notes": "Same Pixtral encoder as Mistral 5 Nano, measured 1,637,107,712 params: 30 layers, 2048-d, 16 heads × 128, SwiGLU FFN 6144, patch 14 conv, up to 1540 px. 2×2 spatial-merge patch merger (16.8M) + pre-projector RMSNorm + wider adapter (w_in 2048→5632, w_out 5632→5632, 43.3M); total 1.6971B. Kept BF16."
+},
+"notes": "The frontier half of Mistral's NemoChonk preview pair (jointly pretrained with NVIDIA through the Nemotron Coalition): 422.1B total / 24.1B active. Same recipe scaled to 52 blocks: 40 Gated DeltaProduct layers (40 qk / 40 v heads, qk 128 · v 64, 3 Householder updates per token, decay clamped at −20) + 12 DSA sparse-MQA layers (32 Q heads × 256 over one shared 256-d K/V head, 8-head × 128 indexer, top-2,048 tokens), NoPE everywhere. FFN: 4 dense blocks (d_ff 22,528), 36 latent-MoE blocks (512 experts top-10 + 1 shared in a 1,536-d latent, logit-space router bias), 12 attention-only blocks; 3-stream wide residual. A 3-token MTP drafter (1 sparse-MoE layer, 11.54B) and a 1.70B Pixtral tower ship in the checkpoint. Census: 435.47B logical params across 13 shards / 258.26 GB (routed experts MXFP4-packed, rest BF16 + FP32 qscale) — official 422.1B excludes MTP and vision. Native 1M context, 262,144-token n4-v6 vocab, reasoning effort low/high/max; AA Intelligence Index v5.0.2 40.4 (Max), level with DeepSeek V4.1-Flash-1214 (40.6); runs on 8×H100, 4×H200, 2×B200 or 2×B300.",
+"sources": [
+"https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+"https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/raw/main/README.md",
+"https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/raw/main/params.json",
+"https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/resolve/main/consolidated.safetensors.index.json (metadata.total_size 258,257,436,246 B; 13-shard safetensors header census: 435.47B logical params = 405.87B decoder routed experts + 11.54B MTP + 8.76B attention + 1.70B vision + 2.91B shared experts + 1.02B dense FFN + 2.95B embed/output + 0.73B other)",
+"https://github.com/mistral/Mistral5-NemoChonk-Preview (vLLM reference: vllm/models/mistral/mistral_large5/nvidia/{model,gdp,sparse_mqa,moe,wide_residual,indexer}.py + common/layer_pattern.py)",
+"https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/raw/main/LICENSE.md"
+],
+"confidence": "verified",
+"attention_split": {
+"parts": [
+{
+"name": "Gated DeltaProduct",
+"n": 40,
+"type": "linear",
+"sub": "Δ-rule ×3 · conv 4"
+},
+{
+"name": "Sparse MQA",
+"n": 12,
+"type": "sparse",
+"sub": "top-2048 · 32Q/1KV"
+}
+],
+"pattern": "gggsgggsgggsgggsgggsgggsgggsggggsgggsgggsgggsgggsggg",
+"pattern_map": {
+"g": "linear",
+"s": "sparse"
+}
+},
+"attn_modules": [
+{
+"kind": "deltanet",
+"title": "GDP — Gated DeltaProduct (40 layers)",
+"p": {
+"d": 5632,
+"kh": 40,
+"vh": 40,
+"dh": 128,
+"vd": 64,
+"conv": 4,
+"proj": "wq 5632→5632 · wk/wv → 3× Householder sets",
+"projSub": "w_beta → 120 (40×3) · w_decay → 40 · q/k/v conv k4",
+"qsub": "L2 norm",
+"vsub": "40 × 64 · 3 steps",
+"update": "S ← e^g·S + β·k⊗(v − (e^g S)ᵀk) ×3",
+"decayName": "per-head decay α = e^g",
+"decaySub": "g = −e^A·softplus(a+b), ≥ −20",
+"beta": "β = σ(b) per head × 3",
+"out": "o = qᵀS → RMSNormGated ⊗ SiLU(gate)",
+"outSub": "wo_gate 5632→2560 · wo 2560→5632",
+"cacheline": "no KV cache — fp32 state 40×128×64 per layer (327,680 el) + q/k/v conv states (k4)"
+},
+"notes": [
+"3 generalized Householder (Δ-product) updates per token",
+"3 separate k/v/beta sets — wk 15360 · wv 7680 rows",
+"output gate mamba2-style: RMSNormGated(SiLU) with wo_gate",
+"per-head decay clamped at −20 (Nano has no bound)"
+]
+},
+{
+"kind": "gqa",
+"title": "Sparse MQA — 32 Q / 1 KV × 256 (12 layers)",
+"p": {
+"d": 5632,
+"nq": 32,
+"nkv": 1,
+"dh": 256,
+"rope": "NoPE · no rotary",
+"cache": "K 256 + V 256 per sparse layer; FP8 row 528 B/token/layer; indexer k^I 128-d FP8"
+},
+"notes": [
+"MQA: all 32 Q heads share one 256-d K head + one 256-d V head",
+"no qk-norm and no output gate on the sparse path",
+"top-2,048 tokens per query from the 8-head DSA indexer (panel below)"
+]
+},
+{
+"kind": "dsaidx",
+"title": "DSA lightning indexer — top-2,048 tokens (every sparse layer)",
+"p": {
+"iheads": 8,
+"idim": 128,
+"topk": 2048,
+"qlabel": "h (5632) · q_input_norm",
+"keynorm": "LN",
+"note": "FP8 indexer · q^I from hidden h, one shared 128-d k^I",
+"maskNote": "mask → MQA attends only the selected 2,048 tokens",
+"cache": "indexer k^I 128-d FP8, 1 shared head per token · FP8 KV cache option (dsa.fp8_kv_cache)"
+},
+"notes": [
+"8 indexer heads × 128, ReLU(q^I·k^I) weighted sum",
+"every sparse layer owns its indexer (no IndexShare)"
+]
+}
+],
+"attn_bullets": [
+"3-stream wide residual: σ-gated write (×2), forget-gated retention (max 0.1), σ read-mix",
+"LatentMoE: 5632→1536 down + RMSNorm, experts 1536→7,168→1536, 1536→5632 up — 512 top-10 + 1 shared",
+"FFN map: 4 dense blocks (d_ff 22,528) at blocks 0,1,50,51 · 36 MoE · 12 attention-only",
+"MTP: 1 sparse-MoE layer, depth 3 — 11.54B inside the checkpoint",
+"Census 435.47B logical (13 shards, 258.26 GB): experts MXFP4-packed; rest BF16 + FP32 qscale; official 422.1B excludes MTP + vision",
+"Only the 12 sparse layers cache KV (256-d K + 256-d V; FP8 528 B/row); GDP layers keep a fp32 40×128×64 state",
+"NoPE decoder; router bias in logit space (Nano: score space)",
+"Pixtral tower 1.637B + 16.8M merger + 43.3M adapter (1.70B)"
+]
+},
+{
+"id": "muse-glimmer-1-5-30b",
+"name": "Muse Glimmer 1.5 30B",
+"org": "Meta",
+"family": "Muse",
+"released": "2026-12",
+"license": "Apache-2.0",
+"modality": "multimodal",
+"decoder_type": "Dense",
+"params_total_B": 29.6,
+"params_active_B": 29.6,
+"n_layers": 52,
+"d_model": 6656,
+"d_ff": 19968,
+"d_ff_moe": null,
+"n_heads": 32,
+"n_kv_heads": 2,
+"head_dim": 128,
+"attention": "hybrid",
+"attention_detail": "3:1 local/global — 39 sliding-window layers (window 2048, RoPE theta 500K) + 13 full-attention NoPE layers (layer_rope_theta 0); gated GQA 32 Q / 2 KV heads x 128 with QK-norm and extra query scaling (qk_scale_factor 3.87).",
+"n_experts": null,
+"active_experts": null,
+"shared_experts": null,
+"vocab_size": 202048,
+"context_length": 1048576,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "RoPE + NoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": {
+"encoder": "Meta Perception Encoder ViT-G/14 (depth 50, hidden 1536)",
+"encoder_params_B": 1.8,
+"fusion": "adapter",
+"notes": "Window/full 3:1 attention inside the 50-layer / 16-head ViT too (patch 14, temporal_patch 2, d_ff 8960, learned 32x32 pos grid); MLP projector (GELU, hidden 4096, out 6144) with 2x2 merge; adds video input with 4x temporal compression (video_compression_ratio 4)."
+},
+"notes": "Muse Glimmer 1.5 is Meta's December 2026 refresh of the tracked Muse Glimmer 30B — the architecture is unchanged (52-layer dense VLM, 29.6B including the ~1.8B Perception Encoder): (SWA,SWA,SWA,Full) x 13, RoPE theta 500K on the 39 sliding layers (window 2048) and NoPE on the 13 full layers; gated GQA 32 Q / 2 KV x 128 with QK-norm + qk_scale_factor 3.87, per-layer attention output gate, final logit softcapping 20.0. Retrained for agentic coding and tool use, extended-context-trained to 1M+ tokens (max_position_embeddings 131,072 -> 1,048,576), now accepting video input, knowledge cutoff 2026-02-28. Ships beside QAD-quantized NVFP4 and INT4 variants and 2.8B 5-layer DFlash-2 drafters; BF16 index 59.55 GB = 29.78B params across 1,436 tensors — identical geometry to 1.0.",
+"sources": [
+"https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+"https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/raw/main/config.json",
+"https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/raw/main/README.md",
+"https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/resolve/main/model.safetensors.index.json (metadata.total_size 59,553,253,376 B = 29.78B BF16; 1,436 tensors)"
+],
+"confidence": "verified",
+"attention_split": {
+"parts": [
+{
+"name": "Local SWA",
+"n": 39,
+"type": "sliding",
+"sub": "win 2048"
+},
+{
+"name": "Global",
+"n": 13,
+"type": "global",
+"sub": "NoPE"
+}
+],
+"pattern": "lllglllglllglllglllglllglllglllglllglllglllglllglllg",
+"pattern_map": {
+"l": "sliding",
+"g": "global"
+}
+},
+"attn_modules": [
+{
+"kind": "swa",
+"title": "3:1 local / global attention — RoPE local, NoPE global",
+"p": {
+"variants": [
+{
+"n": 39,
+"name": "local sliding 2048",
+"type": "sliding",
+"span": "win",
+"frac": 0.3,
+"spanLabel": "window 2048",
+"sub1": "gated GQA 32Q / 2KV × 128",
+"sub2": "RoPE θ 500K (sliding layers only)"
+},
+{
+"n": 13,
+"name": "global NoPE",
+"type": "global",
+"span": "full",
+"spanLabel": "full 1M",
+"sub1": "no positional encoding (layer_rope_theta 0)",
+"sub2": "1 global after every 3 local"
+}
+],
+"common": [
+"QK-norm + extra query scaling (qk_scale_factor 3.87)",
+"per-layer attention output gate (6656 × 4096)",
+"final logit softcap 20.0"
+],
+"cache": "global layers: 512 el/token unbounded × 13 · local capped at 2048 tokens"
+}
+}
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",

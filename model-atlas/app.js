@@ -514,10 +514,10 @@
       feedUp(cxA, fanSrcTop, [{ x: RX + 74, bottom: qy + 40 }, { x: cxA, bottom: qy + 40 }, { x: RX + 354, bottom: qy + 40 }]);
       pbox(RX + 10, qy, 128, 40, `q ${num(p.kh)}×${num(p.dh)}`, esc(p.qsub || 'L2 norm'));
       pbox(RX + 150, qy, 128, 40, `k ${num(p.kh)}×${num(p.dh)}`, esc(p.qsub || 'L2 norm'));
-      pbox(RX + 290, qy, 128, 40, `v ${num(p.vh)}×${num(p.dh)}`, esc(p.vsub || ''));
+      pbox(RX + 290, qy, 128, 40, `v ${num(p.vh)}×${num(p.vd ?? p.dh)}`, esc(p.vsub || ''));
       // recurrent state (teal) with self-loop
       const stY = y0 + 64;
-      pbox(RX + 184, stY, 236, 54, `S — ${num(p.vh)} × ${num(p.dh)} × ${num(p.dh)}`, esc(p.update || ''), { stroke: '#39c5cf', c1: '#39c5cf' });
+      pbox(RX + 184, stY, 236, 54, `S — ${num(p.vh)} × ${num(p.dh)} × ${num(p.vd ?? p.dh)}`, esc(p.update || ''), { stroke: '#39c5cf', c1: '#39c5cf' });
       selfLoop(RX + 414, stY);
       pbox(RX + 12, stY, 158, 40, esc(p.decayName || 'decay'), esc(p.decaySub || ''), { c1: '#39c5cf', fs1: 10 });
       if (p.beta) { T(RX + 91, stY + 54, esc(p.beta), { fs: 8.8, fill: DIM, fw: 600 }); }
@@ -552,7 +552,7 @@
       pbox(cxA - 95, tY, 190, 40, `top-${num(fmtNum(p.topk))} tokens`, 'per query', { stroke: '#f0883e', c1: '#f0883e' });
       aline(cxA, sY, cxA, tY + 46);
       aline(cxA, tY, cxA, tY - 22);
-      T(cxA, tY - 32, 'mask → MLA attends only the selected latents', { fs: 10, fill: '#f0883e', fw: 700 });
+      T(cxA, tY - 32, esc(p.maskNote || 'mask → MLA attends only the selected latents'), { fs: 10, fill: '#f0883e', fw: 700 });
       if (p.share) {
         const ticksY = y0 + 42, tx = RX + 60, tw = 316, nL = p.share.total || 78;
         T(RX + 14, y0 + 26, `${esc(p.shareLabel || 'IndexShare')}: ${num(p.share.full)} indexer layers, ${num(p.share.shared)} reuse the last top-k`, { fs: 10.5, an: 'start', fill: '#e3b341', fw: 700 });
