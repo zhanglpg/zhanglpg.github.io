@@ -8112,6 +8112,244 @@ window.MODELS = [
 ]
 },
 {
+"id": "olmo-research-preview-72b-a4b",
+"name": "Olmo Research Preview 72B-A4B",
+"org": "Allen AI",
+"family": "Olmo",
+"released": "2026-12",
+"license": "OLMo Research Preview Terms (non-commercial)",
+"modality": "text",
+"decoder_type": "MoE",
+"params_total_B": 72.6,
+"params_active_B": 4.1,
+"n_layers": 40,
+"d_model": 1536,
+"d_ff": 12288,
+"d_ff_moe": 1536,
+"n_heads": 8,
+"n_kv_heads": 4,
+"head_dim": 256,
+"attention": "hybrid",
+"attention_detail": "40 layers = 35 Kimi Delta Attention (KDA) linear layers + 5 full-attention layers (one full layer every 8th — 7:1). Full attention: 8 Q / 4 KV heads x 256 (2,048-dim q), elementwise output gate, head-wise QK-norm, RoPE. KDA layers are NoPE: 8 heads, key 256, value 512 (2,048 q/k, 4,096 v), short conv k4, per-head decay + beta, gated RMSNorm output. First layer dense SwiGLU 12,288; 39 MoE layers x 256 routed experts top-8 + 1 shared.",
+"n_experts": 256,
+"active_experts": 8,
+"shared_experts": 1,
+"vocab_size": 100278,
+"context_length": 8192,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"dense_first_layers": 1,
+"notes": "Ai2's next-generation OLMo research preview (pre-trained base checkpoint) — the family's first MoE and first hybrid linear-attention model. 72.6B total / 4.1B active: 40 layers at d_model 1,536; 256 routed experts top-8 plus 1 shared per MoE layer with the first layer dense (SwiGLU 12,288, expert d_ff 1,536); hybrid attention 7:1 — 35 Kimi Delta Attention linear layers + 5 full-attention layers (one in every 8). KDA: 8 heads, key 256, value 512, short conv k4, per-head decay, gated RMSNorm output; full attention: 8 Q / 4 KV heads x 256, elementwise output gate, head-wise QK-norm, RoPE. EMO document-pool expert routing during training (inference is plain global top-8). Trained on 14T Dolma tokens in 17.8 days on 3,072 Cloud TPU v4 (MaxText); 8,192-token context; 100,278-token Dolma2 vocab; peri-LN (pre + post RMSNorm), untied embeddings. Weights are BF16, 145 GB = 72,580,476,736 params, gated: free non-commercial research by application, public release planned early 2027. config.json is gated (401): layers/width/heads/experts/KDA shapes are from the official model card; vocab 100,278, expert d_ff 1,536, shared-expert width 3,584 and dense d_ff 12,288 are pinned by the exact BF16 parameter total and the 4.1B-active count (unique integer solution over the Olmo-core olmo3moe parameter layout).",
+"sources": [
+"https://allenai.org/blog/google-cloud-neurips",
+"https://huggingface.co/blog/allenai/google-cloud-neurips",
+"https://huggingface.co/allenai/Olmo-Research-Preview-72B-A4B-Base",
+"https://github.com/allenai/Olmo-core/blob/main/src/olmo_core/nn/moe/v2/hf/modeling_olmo3moe.py",
+"https://huggingface.co/api/models/allenai/Olmo-Research-Preview-72B-A4B-Base (safetensors metadata: 72,580,476,736 BF16 params, 145.16 GB, 3 shards)"
+],
+"confidence": "partial",
+"attention_split": {
+"parts": [
+{
+"name": "KDA",
+"n": 35,
+"type": "linear",
+"sub": "8h · k256 · v512"
+},
+{
+"name": "Full",
+"n": 5,
+"type": "global",
+"sub": "8Q/4KV ×256"
+}
+],
+"pattern": "lllllllglllllllglllllllglllllllglllllllg",
+"pattern_map": {
+"l": "linear",
+"g": "global"
+}
+},
+"attn_modules": [
+{
+"kind": "deltanet",
+"title": "KDA — Kimi Delta Attention (35 layers)",
+"p": {
+"d": 1536,
+"kh": 8,
+"vh": 8,
+"dh": 256,
+"vd": 512,
+"conv": 4,
+"proj": "q / k / v: 1,536 → 2,048 / 2,048 / 4,096",
+"projSub": "β: beta_proj → 8 · decay: f_proj 1,536 → 512 → 2,048",
+"qsub": "L2 norm",
+"vsub": "8 × 512",
+"update": "S ← e^g·S + β·k⊗(v − (e^g S)ᵀk)",
+"decayName": "per-head decay e^g",
+"decaySub": "g = dt_bias + f(h) · e^A_log",
+"beta": "β = 2σ(b) per key-head",
+"out": "o = Sᵀq → RMSNormGated(512) ⊗ σ(gate)",
+"outSub": "→ o_proj 4,096 → 1,536",
+"cacheline": "no KV cache — fixed state 8 × 256 × 512 (fp32) + q/k/v conv k4"
+},
+"notes": [
+"NoPE — position carried by the recurrence + short conv",
+"35 layers · one every 8th layer is full attention"
+]
+},
+{
+"kind": "gqa",
+"title": "Gated full attention (5 layers — one every 8th)",
+"p": {
+"d": 1536,
+"nq": 8,
+"nkv": 4,
+"dh": 256,
+"rope": "RoPE",
+"qknorm": "head-wise QK-norm",
+"gate": "elementwise gate",
+"cache": "4 KV heads × 256 × 5 layers only (bf16)"
+},
+"notes": [
+"7:1 KDA : full — every 8th layer is full attention",
+"160 MiB KV at 8,192 tokens"
+]
+}
+],
+"attn_bullets": [
+"7:1 hybrid — 35 Kimi Delta Attention linear layers + 5 full-attention layers (one in every 8), only the 5 full layers keep a KV cache (4 KV heads × 256)",
+"KDA: 8 heads (key 256, value 512), short conv k4, per-head decay + β, gated RMSNorm output — constant-size state, NoPE",
+"EMO document-pool expert routing during training; inference is plain global top-8 over the 256 experts",
+"First layer dense (SwiGLU 12,288); 39 MoE layers × 256 routed experts top-8 + 1 shared, expert d_ff 1,536",
+"Cache at 8,192 tokens ≈ 160 MiB full-attention KV + 140 MiB KDA state (~0.3 GiB per request)",
+"config.json gated (401) — layers/heads/KDA shapes from the official card; d_ff 1,536 and vocab 100,278 pinned by the exact 72,580,476,736-param total"
+]
+},
+{
+"id": "matilda-quokka-1-40b",
+"name": "Matilda Quokka 1 40B",
+"org": "Maincode",
+"family": "Matilda Quokka",
+"released": "2026-12",
+"license": "Apache-2.0",
+"modality": "multimodal",
+"decoder_type": "Dense",
+"params_total_B": 39.56,
+"params_active_B": 39.56,
+"n_layers": 96,
+"d_model": 5120,
+"d_ff": 17408,
+"d_ff_moe": null,
+"n_heads": 24,
+"n_kv_heads": 4,
+"head_dim": 256,
+"attention": "hybrid",
+"attention_detail": "96 layers = 24 blocks of [3 Gated DeltaNet linear layers -> 1 gated full-attention layer] (72 + 24, full_attention_interval 4). Gated DeltaNet: 16 key heads x 128 / 48 value heads x 128, short conv k4, fp32 recurrent state. Full attention: 24 Q / 4 KV heads x 256 with attn_output_gate (swish) and partial RoPE 25% (64/256, theta 10M) + interleaved mRoPE 11/11/10. A float32 affine Relay layer after layer 43 joins the front and rear stitched pretrained stacks.",
+"n_experts": null,
+"active_experts": null,
+"shared_experts": null,
+"vocab_size": 248320,
+"context_length": 262144,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "partial-RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": {
+"encoder": "Qwen3.5 ViT (27 layers, hidden 1,152, 16 heads, patch 16)",
+"encoder_params_B": 0.46,
+"fusion": "adapter",
+"notes": "Quokka image tower = the donor model's vision encoder kept unchanged: 27 layers, 1,152 hidden, 16 heads, FFN 4,304, GELU-tanh, patch 16, temporal patch 2, 2x2 spatial merge, 2,304 learned positions, out 5,120; its patch embeddings replace the image_token_id placeholders in the text stream."
+},
+"notes": "Maincode's Matilda Quokka 1 is a 40B 'retrofit transformer': instead of pretraining from scratch it stitches the front layers of one pretrained Qwen 27B model to the rear layers of another and joins them with a new float32 affine Relay layer (after layer 43), then continues pretraining, SFT and RL (~8,800 GPU-hours on AMD Instinct MI355X for the base). The 96-layer dense stack runs 24 x [3 Gated DeltaNet -> 1 gated full attention] blocks at d_model 5,120, SwiGLU 17,408, gated attention 24 Q / 4 KV x 256 with partial RoPE + interleaved mRoPE, 248,320-token vocab, 262,144 context; a 0.46B 27-layer / 1,152-d ViT image tower (2x2 patch merge) adds image input (changelog 2026-12-18). Total 39.56B = 39.10B language model + 0.46B tower; BF16 79.2 GB across 16 shards (39,533,326,832 BF16 + 26,219,520 F32 params). Apache-2.0; Maincode's own harness puts it first of 13 models on its 24-benchmark average (88.1) with 73.8% SWE-bench Verified.",
+"sources": [
+"https://huggingface.co/Maincode/Matilda-Quokka-1-40B",
+"https://huggingface.co/Maincode/Matilda-Quokka-1-40B/raw/main/README.md",
+"https://huggingface.co/Maincode/Matilda-Quokka-1-40B/raw/main/config.json",
+"https://huggingface.co/Maincode/Matilda-Quokka-1-40B/raw/main/modeling_quokka.py",
+"https://huggingface.co/Maincode/Matilda-Quokka-1-40B/resolve/main/model.safetensors.index.json (16 shards, metadata.total_size 79,171,531,744 B: 39,533,326,832 BF16 + 26,219,520 F32 params)"
+],
+"confidence": "verified",
+"attention_split": {
+"parts": [
+{
+"name": "DeltaNet",
+"n": 72,
+"type": "linear",
+"sub": "16K/48V · conv4"
+},
+{
+"name": "Full GQA",
+"n": 24,
+"type": "GQA",
+"sub": "24Q/4KV · iMRoPE"
+}
+],
+"pattern": "lllflllflllflllflllflllflllflllflllflllflllflllflllflllflllflllflllflllflllflllflllflllflllflllf",
+"pattern_map": {
+"l": "linear",
+"f": "GQA"
+}
+},
+"attn_modules": [
+{
+"kind": "deltanet",
+"title": "Gated DeltaNet (72 layers)",
+"p": {
+"d": 5120,
+"kh": 16,
+"vh": 48,
+"dh": 128,
+"conv": 4,
+"proj": "in_proj_qkv 5120 → 10240 · in_proj_z → 6144",
+"projSub": "split projections (Qwen3.5 class) · in_proj_b / a → β, α",
+"qsub": "L2 norm",
+"vsub": "48 × 128",
+"update": "S ← e^g·S + β·k⊗(v − (e^g S)ᵀk)",
+"decayName": "per-head decay α = e^g",
+"decaySub": "g = −e^A · softplus(a + bias)",
+"beta": "β = σ(b) per v-head",
+"out": "o = qᵀS → RMSNormGated ⊗ SiLU(z)",
+"outSub": "→ out_proj 6144 → 5120",
+"cacheline": "no KV cache on linear layers — state 48 × 128 × 128 ≈ 786 K el (fp32) + conv state 10240 × 4 per layer"
+},
+"notes": [
+"dense FFN every layer (d_ff 17,408) — no MoE",
+"24 blocks × 3 GDN layers, then 1 full-attention layer"
+]
+},
+{
+"kind": "gqa",
+"title": "Gated Full Attention (24 layers — every 4th)",
+"p": {
+"d": 5120,
+"nq": 24,
+"nkv": 4,
+"dh": 256,
+"rope": "iMRoPE 64/256",
+"qknorm": "QK-norm",
+"gate": "swish output gate",
+"cache": "2,048 el/token/layer × 24 full-attention layers"
+},
+"notes": [
+"every 4th layer; 3 Gated DeltaNet layers between",
+"partial RoPE 25% on the text path (θ 10M)"
+]
+}
+],
+"attn_bullets": [
+"Retrofit transformer: front layers of one pretrained Qwen 27B + rear layers of another, joined by a float32 affine Relay layer after layer 43 — ~8,800 GPU-hours on MI355X for the base",
+"96 layers = 24 × [3 Gated DeltaNet → 1 gated full attention]: 72 linear + 24 full (full_attention_interval 4)",
+"Gated DeltaNet: 16 key / 48 value heads × 128, short conv k4, fp32 state — no KV cache on the 72 linear layers",
+"Full attention: 24 Q / 4 KV × 256, swish output gate, partial RoPE 64/256 + interleaved mRoPE 11/11/10 (θ 10M)",
+"Dense SwiGLU 17,408 on all 96 layers — no MoE; 248,320-token vocab; 262,144 context",
+"Quokka image tower: 27-layer 1,152-d ViT (patch 16, 2×2 merge) → patch embeddings replace image-token placeholders (image input added 2026-12-18)"
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",
