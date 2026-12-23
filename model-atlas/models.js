@@ -8350,6 +8350,332 @@ window.MODELS = [
 ]
 },
 {
+"id": "gae-d128-1b",
+"name": "GAE-D128-1B",
+"org": "Tencent ARC",
+"family": "GAE",
+"released": "2026-12",
+"license": "Tencent GAE Academic-Use License",
+"modality": "video-gen",
+"decoder_type": "DiT (video diffusion transformer)",
+"params_total_B": 1.39,
+"params_active_B": 1.39,
+"n_layers": 34,
+"d_model": 768,
+"d_ff": 2048,
+"d_ff_moe": null,
+"n_heads": 16,
+"n_kv_heads": 16,
+"head_dim": 48,
+"attention": "MHA",
+"attention_detail": "Two-stage system over a 128-channel geometry-native latent. The stage-2 flow model is a 34-block DDT — 28 encoder blocks at 768-d (16 heads x 48) + 6 decoder blocks at 2,048-d (16 heads x 128) — with SwiGLU mlp_ratio 4 (2,048 / 5,461 inner), pre-RMSNorm, per-head QK-RMSNorm, 2D spatial RoPE + axial temporal RoPE (band 0.5, theta 10K), no learned position embed, patch 1 over 1x1 latent tokens (81 views at 672x378, 27 token rows). Conditioning: per-token metric Plucker ray (direction d, normalized moment, log norm -> MLP hidden 64, zero-init) injected into q/k self-attention; text cross-attention (kdim 1,024) over Qwen3-0.6B embeddings (<=256 tokens); clean reference latents prepended as t=0 conditioning tokens whose outputs are dropped before the prediction head; an Internal-Guidance baseline head reads encoder depth 8. x-prediction flow, 50-step Euler sampler, CFG 2. Stage-1 GAECodec: four-level frozen DA3-GIANT features (3,072-d) level-normalized + concatenated -> conv enc/dec hidden [3072, 2048, 1024] with 4+4 attention blocks (8 heads) -> mu/logvar 128-ch latent; the decoded levels feed the frozen DA3 DPT head (depth / rays / point maps) and a learned RGB head (1,024-d, 12 blocks, 16 heads, patch 14, divided space-time RoPE).",
+"n_experts": null,
+"active_experts": null,
+"shared_experts": null,
+"vocab_size": null,
+"context_length": null,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": null,
+"param_check_exempt": "video-gen two-stage system: the decoder formula does not apply to a two-width DDT (28 enc blocks @ 768-d + 6 dec blocks @ 2,048-d). Measured F32 census: flow 934,675,202 + codec 453,532,496 = 1,388,207,698 params (the 1B in the name counts the flow DiT only); external frozen DA3-GIANT-1.1 encoder/DPT head and Qwen3-0.6B text encoder are not counted.",
+"notes": "GAE (Tencent ARC Lab / HKUST, ICLR 2027; arXiv 2609.24981) — a geometry-native latent space for 3D-consistent world generation. Rather than generating pixels and adding geometry afterwards, GAE compresses the frozen Depth Anything 3 (DA3-GIANT-1.1) four-level feature hierarchy into a compact 128-channel per-view latent whose posterior mean decodes jointly to RGB (learned head), depth, camera rays and point maps (frozen DPT head). Released pair: GAE-128 codec (453,532,496 F32 params) + temporal DDT flow model (934,675,202 F32 params) = 1.39B; the DA3 encoder/DPT head and the Qwen3-0.6B text encoder are external and frozen. One backbone covers text-to-image, camera-controlled video (81 views at 672x378) and reference-conditioned novel-view synthesis. Latent shaped with L_feat + KL + L_rgb + L_geo + L_repr (C-RADIO token alignment; DINOv2 patch-similarity in the raw posterior mean); flow trained over standardized posterior means on RealEstate10K / DL3DV / ScanNet++ / MVS-Synth / OpenVid / vidgen / OSP-iStock DA3 latents. HF weights (codec, flow, normalization stats) released 2026-12-21 as the 128-channel variant of the Sep-2026 GAE-D64-1B under Tencent's academic-use-only license; code at github.com/TencentARC/GAE-GeometricAutoEncoder.",
+"sources": [
+"https://arxiv.org/abs/2609.24981",
+"https://github.com/TencentARC/GAE-GeometricAutoEncoder",
+"https://huggingface.co/TencentARC/GAE-D128-1B",
+"https://huggingface.co/TencentARC/GAE-D128-1B/raw/main/transformer/config.json",
+"https://huggingface.co/TencentARC/GAE-D128-1B/raw/main/codec/config.json",
+"https://huggingface.co/TencentARC/GAE-D128-1B/blob/main/manifest.json (weights_v1: flow_gae128.pt 3.739 GB + gae_128.pt 1.814 GB, F32 census 934,675,202 + 453,532,496 params)"
+],
+"confidence": "verified",
+"attn_modules": [
+{
+"kind": "gqa",
+"title": "DDT block (×34: 28 encoder @768-d + 6 decoder @2,048-d)",
+"p": {
+"d": 768,
+"nq": 16,
+"nkv": 16,
+"dh": 48,
+"nocache": true,
+"rope": "2D RoPE · axial t-RoPE",
+"qknorm": "per-head QK-RMSNorm",
+"cache": "none — bidirectional attention over all 81 view tokens, recomputed every denoising step"
+},
+"notes": [
+"34 DDT blocks: 28 enc @768-d (16×48) + 6 dec @2,048-d (16×128)",
+"SwiGLU inner 2,048 enc / 5,461 dec · mlp_ratio 4",
+"1×1 latent tokens · 128-ch GAE latent · 81 views @ 672×378",
+"metric Plücker ray → MLP 64 → zero-init into q/k self-attn",
+"text x-attn kdim 1,024 on Qwen3-0.6B embeddings",
+"clean ref latents prepended as t=0 cond tokens (dropped in head)",
+"x-pred flow · 50 Euler steps · CFG 2 · IG baseline @ depth 8"
+]
+}
+],
+"attn_bullets": [
+"Stage 1 GAECodec (0.45B): 4-level frozen DA3-GIANT features (3,072-d) → level-wise norm + concat → 128-ch per-view latent; conv enc/dec [3072, 2048, 1024] + 4+4 attention blocks (8 heads) + μ/logvar heads",
+"latent decodes jointly: rebuilt levels → frozen DA3 DPT head (depth / rays / point maps) + learned RGB head (12 blocks, 1,024-d, 16 heads, patch 14, divided space-time RoPE)",
+"losses: L_feat + KL (1e-6) + L_rgb + L_geo (pose / depth self-distillation) + L_repr (C-RADIO token cosine + DINOv2 patch similarity in the raw posterior mean)",
+"same backbone covers text-to-image, camera-controlled video (81 views @ 672×378) and reference-conditioned novel-view synthesis",
+"external frozen components: depth-anything/DA3-GIANT-1.1 encoder + DPT head, Qwen/Qwen3-0.6B text encoder",
+"F32 weights: flow 934,675,202 + codec 453,532,496 = 1.39B params"
+]
+},
+{
+"id": "sabi-noema-1-5",
+"name": "Sabi-Noema 1.5",
+"org": "Sabi",
+"family": "Sabi-Noema",
+"released": "2026-11",
+"license": "Apache-2.0",
+"modality": "multimodal",
+"decoder_type": "Dense",
+"params_total_B": 27.4,
+"params_active_B": 27.4,
+"n_layers": 64,
+"d_model": 5120,
+"d_ff": 17408,
+"d_ff_moe": null,
+"n_heads": 24,
+"n_kv_heads": 4,
+"head_dim": 256,
+"attention": "hybrid",
+"attention_detail": "3:1 hybrid over 64 Qwen3.8-27B layers — 48 Gated DeltaNet linear-attention layers (16 key / 48 value heads x 128, short conv k4, fp32 state) + 16 gated full-attention layers (GQA 24 Q / 4 KV, head_dim 256, zero-centered QK-norm, output gate, partial RoPE 0.25 + interleaved mRoPE 11/11/10, theta 10M). LoopRes R=2 (loop_start 16, loop_end 48): the 32 middle layers execute a second pass — 96 layer visits from 64 stored layers — with a loop-aware residual mixer (9 rank-128 query maps, k_loop position keys, rel_bias [9,8,25], norm_key / norm_query, w_pseudo pseudo-query bases (2×9×5120); 23 tensors, 12.0M params) so each looped layer attends over earlier loop outputs within a window of W=2 loops (superblock granularity, prelude included, exit attention). Separate per-pass KV cache and Gated DeltaNet state.",
+"n_experts": null,
+"active_experts": null,
+"shared_experts": null,
+"vocab_size": 248320,
+"context_length": 262144,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "Interleaved-MRoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": {
+"encoder": "SigLIP2-so400m-class ViT (depth 27, hidden 1152)",
+"encoder_params_B": 0.4,
+"fusion": "adapter",
+"notes": "Unchanged Qwen3.8-27B vision tower: 27 layers, 1,152 hidden, 16 heads, FFN 4,304, GELU-tanh, patch 16, temporal patch 2, 2x2 spatial merge, 2,304 learned positions, out 5,120; native image+video input."
+},
+"notes": "Sabi-Noema 1.5 (Sabi; Seth, Kharbanda, Banerjee) is a 27B agentic model that turns Qwen3.8-27B into a looped transformer with LoopRes (arXiv 2611.31094, R=2). Starting from the earlier Sabi-Noema checkpoint it trains a 23-tensor LoopRes router (12.0M params in loopres_adapter/: 9 A_q/B_q rank-128 query maps, k_loop keys, rel_bias [9,8,25], norm_key/norm_query, w_pseudo pseudo-query bases (2×9×5120)) and runs supervised fine-tuning plus model merging; layers 16-47 are visited twice (96 layer visits over 64 stored layers), each pass keeping separate KV and Gated DeltaNet state. Stock vLLM / SGLang / llama.cpp execute each stored layer once and silently skip the second pass — the repo ships the vllm-loopres plugin plus sglang_loopres.patch and llama_cpp_loopres.patch. 256K native context, Apache-2.0, BF16 index 54,713,474,016 B across 12 shards (1,184 tensors) = 27.36B params including the 0.4B 27L/1,152-d ViT; works with the stock incoai/Qwen3.8-27B-DFlash2 draft model for speculative decoding (2.95x single-request speedup on B200).",
+"sources": [
+"https://arxiv.org/abs/2611.31094",
+"https://www.sabi.com/blog/sabi-noema-1-5",
+"https://huggingface.co/sabicap/sabi-noema-1.5",
+"https://huggingface.co/sabicap/sabi-noema-1.5/raw/main/config.json",
+"https://huggingface.co/sabicap/sabi-noema-1.5/raw/main/loopres_adapter/adapter_config.json",
+"https://huggingface.co/sabicap/sabi-noema-1.5/blob/main/model.safetensors.index.json (12 shards, metadata.total_size 54,713,474,016 B; adapter.safetensors: 23 tensors, 12,028,680 params)"
+],
+"confidence": "verified",
+"attention_split": {
+"parts": [
+{
+"name": "DeltaNet",
+"n": 48,
+"type": "linear",
+"sub": "gated linear"
+},
+{
+"name": "Full GQA",
+"n": 16,
+"type": "GQA",
+"sub": "24/4 · iMRoPE"
+}
+],
+"pattern": "lllflllflllflllflllflllflllflllflllflllflllflllflllflllflllflllf",
+"pattern_map": {
+"l": "linear",
+"f": "GQA"
+}
+},
+"attn_modules": [
+{
+"kind": "deltanet",
+"title": "Gated DeltaNet (48 layers · looped via LoopRes)",
+"p": {
+"d": 5120,
+"kh": 16,
+"vh": 48,
+"dh": 128,
+"conv": 4,
+"proj": "in_proj_qkv 5120 → 10240 · in_proj_z → 6144",
+"projSub": "split projections (Qwen3.5 class) · in_proj_b / a → β, α",
+"qsub": "L2 norm",
+"vsub": "48 × 128",
+"update": "S ← e^g·S + β·k⊗(v − (e^g S)ᵀk)",
+"decayName": "per-head decay α = e^g",
+"decaySub": "g = −e^A · softplus(a + bias)",
+"beta": "β = σ(b) per v-head",
+"out": "o = qᵀS → RMSNormGated ⊗ SiLU(z)",
+"outSub": "→ out_proj 6144 → 5120",
+"cacheline": "no KV cache on linear layers — state 48 × 128 × 128 ≈ 786 K el (fp32) + conv state 10240 × 4 per layer"
+},
+"notes": [
+"dense FFN every layer (d_ff 17408) — no MoE",
+"layers 16–47 run twice — LoopRes R=2 (96 visits)"
+]
+},
+{
+"kind": "gqa",
+"title": "Gated Full Attention (16 layers — every 4th · looped)",
+"p": {
+"d": 5120,
+"nq": 24,
+"nkv": 4,
+"dh": 256,
+"rope": "iMRoPE 64/256",
+"qknorm": "zero-centered QK-norm / head",
+"gate": "σ(gate) per head",
+"cache": "2,048 el/token/layer × 16 full layers, + 8 re-visited layers on pass 2"
+},
+"notes": [
+"LoopRes pass 2 re-visits full layers 16,20,…,44",
+"attention module shared with Qwen3.8-Max (same class)",
+"text-only input degenerates to partial RoPE"
+]
+}
+],
+"attn_bullets": [
+"LoopRes R=2 (arXiv 2611.31094): layers 16–47 execute a second pass — 96 layer visits from 64 stored layers",
+"loop-aware residual mixer: 9 rank-128 query maps, k_loop keys (25 slots), rel_bias [9,8,25], norm_key / norm_query, w_pseudo pseudo-query bases (2×9×5120) — 23 tensors, 12.0M params in loopres_adapter/",
+"each looped layer attends over earlier loop outputs within a window of W=2 loops (superblock granularity, prelude included, exit attention)",
+"separate per-pass KV cache and Gated DeltaNet state (R=2)",
+"stock vLLM / SGLang / llama.cpp execute each stored layer once and silently skip pass 2 — use vllm-loopres, sglang_loopres.patch or llama_cpp_loopres.patch",
+"compatible with the stock incoai/Qwen3.8-27B-DFlash2 draft model for speculative decoding"
+]
+},
+{
+"id": "dory-2-0-4b",
+"name": "Nemotron Labs Dory 2.0 4B",
+"org": "NVIDIA",
+"family": "Nemotron",
+"released": "2026-12",
+"license": "OpenMDW-1.1",
+"modality": "text",
+"decoder_type": "Dense",
+"params_total_B": 4,
+"params_active_B": 4,
+"n_layers": 52,
+"d_model": 3072,
+"d_ff": 12288,
+"d_ff_moe": null,
+"n_heads": 24,
+"n_kv_heads": 8,
+"head_dim": 128,
+"attention": "hybrid",
+"attention_detail": "Looped hybrid over 52 residual sub-layers in three blocks — 14 input + 24 recurrent + 14 output — mixing 23 gated delta-product (GDP) linear-attention layers, 6 full GQA layers (24 Q / 8 KV heads x 128, no positional embedding) and 23 squared-ReLU MLP layers; the 24-layer recurrent block is re-applied k = 1..4 times (n_recurrent_loops 4, per-request loop count). GDP: m = 3 Householder delta-rule updates per token — 8 key heads x 64, 96 value heads x 32 (3 key/value copies + 3 write strengths beta per token), conv k4 on v/k/q, L2-normed q/k, decay g = -exp(A_log)*softplus(a + dt_bias), gated RMSNorm output (8 key-head groups of 384) -> out_proj 3,072. Every recurrent- and output-block sub-layer (38) is loop-conditioned (AdaLN/FiLM from a 512->256->256 sinusoidal conditioner on loop progress t/K and budget, rank-256 gated adapter, branch gate).",
+"n_experts": null,
+"active_experts": null,
+"shared_experts": null,
+"vocab_size": 131072,
+"context_length": 262144,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "NoPE",
+"activation": "ReLU² (relu2)",
+"tie_embeddings": false,
+"vision": null,
+"param_check_exempt": "single-purpose layer stack: 23 GDP linear-attention + 6 full-attention + 23 relu2 MLP sub-layers (29 attention / 23 FFN) plus 152.3M loop conditioning — the per-layer decoder formula assumes every layer carries both attention and FFN; measured BF16 census 4,116,202,816 params (4.12B): 805.3M embedding + lm_head (untied), 23 GDP 1,258.3M, 6 full attention 151.0M, 23 relu2 MLP 1,736.5M, 152.3M loop conditioning (38 x 4.0M), 12.8M loop seam / conditioner / state update.",
+"notes": "NVIDIA Nemotron Labs' second-generation looped (latent-recurrent) LM — the open release of the Elastic Latent Recurrence recipe (arXiv 2610.12582; post-trained research model Koi-4B) that removes the old one-loop tax: at one loop it matches a non-recurrent model of the same size and each extra loop buys accuracy (AIME25 74.8 -> 94.6, SWE-bench Verified 47.1 -> 65.5 from k=1 to k=4). 52 sub-layers split 14 input / 24 recurrent / 14 output; the recurrent block runs k = 1..4 times on a latent state that starts as the input-block output h (each loop runs state + h; re-entries pass a conditioned RMSNorm and a conditioned mix of h), with a gated state update state + beta*(out - state), beta = sigmoid(W x + b)*softplus(base_alpha_raw), a conditioned exit gate, and AdaLN loop conditioning on all 38 recurrent + output sub-layers. GDP linear attention = 3 Householder delta-rule steps per token over an fp32 recurrent state (96 v-heads x 64 k x 32 v), conv k4, L2-normed q/k; the 6 full-attention layers carry no positional embedding (NoPE); MLP is squared ReLU (relu2) at d_ff 12,288. Pre-trained on 7T tokens at 8K context then 50B tokens of 256K context extension; supports per-request loop counts, last-loop KV caching (one-loop KV footprint) and self-speculative loop_draft decoding. BF16 release (2 shards, 774 tensors) measured 4,116,202,816 params; NVFP4 and GGUF siblings are derivatives.",
+"sources": [
+"https://research.nvidia.com/labs/nemotron/dory2.0/",
+"https://arxiv.org/abs/2610.12582",
+"https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
+"https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16/raw/main/README.md",
+"https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16/raw/main/config.json",
+"https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16/raw/main/model.safetensors.index.json",
+"https://github.com/fladhak/vllm/tree/dory2-rebase-20261103 (vllm/model_executor/models/dory2.py + transformers_utils/configs/dory2.py: layer partitions, loop seam / state update / conditioning)"
+],
+"confidence": "verified",
+"attention_split": {
+"parts": [
+{
+"name": "GDP",
+"n": 23,
+"type": "linear",
+"sub": "Householder×3"
+},
+{
+"name": "Full",
+"n": 6,
+"type": "GQA",
+"sub": "24Q/8KV"
+},
+{
+"name": "MLP",
+"n": 23,
+"type": "SW",
+"sub": "relu² · no attn"
+}
+],
+"pattern": "gmgmgfmgmgmgfmgmgmgfmgmgmgfmgmgmgfmgmgmgmgfmgmgmgmgm",
+"pattern_map": {
+"g": "linear",
+"f": "GQA",
+"m": "SW"
+}
+},
+"attn_modules": [
+{
+"kind": "deltanet",
+"title": "Gated DeltaProduct (23 layers · m = 3)",
+"p": {
+"d": 3072,
+"kh": 8,
+"vh": 96,
+"dh": 64,
+"vd": 32,
+"conv": 4,
+"proj": "in_proj: z · 3×v · 3×k · q · 3×b · a (14,720)",
+"projSub": "z 3,072 · v 3×3,072 · k 3×512 · q 512 · b 3×96 · a 96",
+"qsub": "L2 norm",
+"vsub": "3 copies/token",
+"update": "S ← e^g·S + β·k⊗(v − (e^g S)ᵀk)",
+"decayName": "per-v-head decay α = e^g",
+"decaySub": "g = −e^A · softplus(a + dt_bias)",
+"beta": "β = σ(b) · 3 per token",
+"out": "o = qᵀS → gated RMSNorm (8 × 384) ⊗ SiLU(z)",
+"outSub": "→ out_proj 3,072 → 3,072",
+"cacheline": "no KV cache: fp32 state 96 × 32 × 64 + conv state 11,264 × 4 per layer per loop"
+},
+"notes": [
+"m = 3 Householder delta-rule steps per token",
+"conv k4 over 3 v-copies + 3 k-copies + q",
+"gated RMSNorm grouped 8 × 384, SiLU(z) gate",
+"loop-conditioned (AdaLN) on sub-layers 14–51"
+]
+},
+{
+"kind": "gqa",
+"title": "Full GQA (6 layers · no positional embedding)",
+"p": {
+"d": 3072,
+"nq": 24,
+"nkv": 8,
+"dh": 128,
+"cache": "one KV cache per loop × 6 layers (max 4 loops); last_loop mode shares one"
+},
+"notes": [
+"NoPE: no RoPE, 4 separate q/k/v/o projections",
+"one every 3–4 GDP layers (sub-layers 5, 12, 19, 26, 33, 42)",
+"loop-conditioned (AdaLN) like the recurrent block"
+]
+}
+],
+"attn_bullets": [
+"52 sub-layers = 14 input + 24 recurrent + 14 output: 23 GDP + 6 full GQA + 23 relu² MLP; the recurrent block runs k = 1..4 times (Elastic Latent Recurrence, arXiv 2610.12582)",
+"state starts as the input-block output h; each loop runs state + h, re-entries pass a conditioned RMSNorm + conditioned mix of h (loop_input_mixing)",
+"state update: state + β·(out − state), β = σ(W x + b)·softplus(base_alpha_raw) with x the loop input; then a conditioned exit gate (first loop starts open, later closed)",
+"loop conditioning (AdaLN): pre-norm output scaled + shifted (FiLM), gated rank-256 low-rank adapter, branch output gate; c = sinusoidal(t/K, budget) → 512→256→256 MLP",
+"last-loop KV caching keeps attention KV at the one-loop footprint; self-speculative loop_draft (draft at k=1, verify at k) needs no separate draft model",
+"measured BF16 census 4,116,202,816 params (4.12B): 805.3M embed+head, 23 GDP 1,258.3M, 6 full 151.0M, 23 MLP 1,736.5M, 152.3M loop conditioning, 12.8M seam/conditioner/state-update"
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",
