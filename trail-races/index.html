@@ -156,6 +156,7 @@
   .spine-d{font-family:var(--display); font-size:42px; line-height:.9; font-weight:600; margin-top:6px; letter-spacing:-.03em}
   .spine-d.tbd{font-size:22px; letter-spacing:.02em; margin-top:10px}
   .spine-y{font-family:var(--mono); font-size:9px; letter-spacing:.1em; opacity:.76; margin-top:8px}
+  .spine-w{font-family:var(--mono); font-size:9px; letter-spacing:.12em; opacity:.88; margin-top:5px}
   .spine-est{font-family:var(--mono); font-size:7.5px; letter-spacing:.1em; border-top:1px solid rgba(247,241,226,.4); padding-top:4px; margin-top:8px; opacity:.86}
   .card-body{padding:15px 17px 13px 15px; display:flex; flex-direction:column; min-width:0}
   .card-top{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
@@ -331,6 +332,9 @@ function fmtCN(d){
   if(!d) return "";
   return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`;
 }
+const WEEKDAYS_CN = ["周日","周一","周二","周三","周四","周五","周六"];
+function weekdayCN(d){ return d ? WEEKDAYS_CN[d.getDay()] : ""; }
+function fmtCNWd(d){ return d ? `${fmtCN(d)} ${weekdayCN(d)}` : ""; }
 function fmtCutoff(h){
   if(h === null || h === undefined || h === "") return "—";
   const total = Math.round(Number(h) * 60);
@@ -414,6 +418,7 @@ function Spine({race}){
       <span className="spine-m">{m}</span>
       <span className={"spine-d " + (d ? "" : "tbd")}>{day}</span>
       <span className="spine-y">{y}</span>
+      {d ? <span className="spine-w">{weekdayCN(d)}</span> : null}
       {est ? <span className="spine-est">EST.</span> : null}
     </div>
   );
@@ -431,8 +436,10 @@ function RaceCard({race}){
   const canRegister = ["open","closing_soon"].includes(status);
   const rc = REGION_COLOR[race.region] || "#5f6a5f";
   const dateLabel = (race.date_status === "confirmed" && date && !race.date_end)
-    ? fmtCN(date)
-    : (race.date_text || (date ? fmtCN(date) : "日期待公布"));
+    ? fmtCNWd(date)
+    : (race.date_text
+        ? (date && !race.date_end ? `${race.date_text} ${weekdayCN(date)}` : race.date_text)
+        : (date ? fmtCNWd(date) : "日期待公布"));
   const density = (race.climb_m && race.distance_km) ? Math.round(race.climb_m / race.distance_km) : null;
   const reg = race.registration || {};
 
@@ -592,7 +599,7 @@ function NextUp({races}){
           <div className="next-k">下一节点 · {nextAny.kind}</div>
           <div className="next-name">{shortName(nextAny.race.name)}</div>
           <div className="next-when">
-            <b>{fmtCN(nextAny.date)}</b>
+            <b>{nextAny.kind === "比赛日" ? fmtCNWd(nextAny.date) : fmtCN(nextAny.date)}</b>
             <span>{daysText(nextAny.days)}</span>
           </div>
         </div>
