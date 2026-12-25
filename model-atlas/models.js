@@ -8676,6 +8676,158 @@ window.MODELS = [
 ]
 },
 {
+"id": "glm-5-4",
+"name": "GLM-5.4",
+"org": "Zhipu",
+"family": "GLM",
+"released": "2026-12",
+"license": "GLM-5.4 License",
+"modality": "multimodal",
+"decoder_type": "MoE",
+"params_total_B": 754,
+"params_active_B": 42,
+"n_layers": 78,
+"d_model": 6144,
+"d_ff": 12288,
+"d_ff_moe": 2048,
+"n_heads": 64,
+"n_kv_heads": 64,
+"head_dim": 256,
+"attention": "sparse",
+"attention_detail": "All 78 layers are MLA + DSA sparse attention: 64 heads, q_lora 2048, kv_lora 512, qk_nope 192 + qk_rope 64 = 256, v 256, indexer 32 × 128 with top-2048 selection (IndexShare: only 21 of 78 layers run the indexer). Loop Transformer: 28 layers run twice (loop_cycles 2) → 106 effective layer slots = 26 prelude + 2 × 28 loop + 24 coda. The second pass reuses the first pass's top-k indices and attends over both the first pass's full-context sparse KV bank and its own 128-token sliding-window KV bank (loop_swa_window 128); per-iteration per-token gates (loop_region_gate_1_0 / _1_1) write each pass's candidate update into the residual stream.",
+"n_experts": 256,
+"active_experts": 8,
+"shared_experts": 1,
+"vocab_size": 154880,
+"context_length": 1048576,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "partial-RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": {
+"encoder": "ViT (24 layers, hidden 1024, 16 heads, patch 14, image 448)",
+"encoder_params_B": 0.4,
+"fusion": "adapter",
+"notes": "Native image + video input (temporal patch 2, spatial merge 2); 1024-d tower → 2×2 downsample → 10,240-d SwiGLU merger → 6,144-d LM, ~0.66B vision stack in total."
+},
+"notes": "Z.ai's first flagship Loop Transformer: 744B target params (754B with the 1-layer NextN MTP draft at physical layer 78), built by adapting a pretrained GLM-5 base through continued training rather than from scratch — 78 physical layers execute as 106 layer slots (26 prelude + 28 looped twice + 24 coda), pitched at intelligence comparable to 2T–3T models. The loop adds per-iteration per-token gates (gated progressive updates), a hybrid KV cache (pass 2 reuses pass 1's sparse top-k KV selections plus its own 128-token sliding-window bank) and free top-k index reuse. GLM-5.2-style backbone: 256 experts top-8 + 1 shared (sigmoid noaux_tc, routed_scaling 2.5), first 3 layers dense (d_ff 12,288), 1M context, 154,880 vocab; adds a 24-layer ViT for native image + video (448 px). MXFP8 release (1×32 UE8M0 blocks; BF16 sibling exists); measured 753,985,860,610 params (backbone 743.39B + MTP 9.95B + vision 0.66B); ~42B physical active, ~56B compute-equivalent active across the expanded pass.",
+"sources": [
+"https://z.ai/blog/glm-5.4",
+"https://huggingface.co/zai-org/GLM-5.4",
+"https://huggingface.co/zai-org/GLM-5.4/raw/main/config.json",
+"https://cookbook.sglang.io/autoregressive/GLM/GLM-5.4",
+"https://recipes.vllm.ai/zai-org/GLM-5.4"
+],
+"confidence": "verified",
+"dense_first_layers": 3,
+"attention_split": {
+"parts": [
+{
+"name": "Prelude",
+"n": 26,
+"type": "sparse",
+"sub": "DSA · full ctx"
+},
+{
+"name": "Loop ×2",
+"n": 28,
+"type": "hybrid",
+"sub": "×2 · SW 128"
+},
+{
+"name": "Coda",
+"n": 24,
+"type": "sparse",
+"sub": "DSA · full ctx"
+}
+],
+"pattern": "ppppppppppppppppppppppppppllllllllllllllllllllllllllllcccccccccccccccccccccccc",
+"pattern_map": {
+"p": "sparse",
+"l": "hybrid",
+"c": "sparse"
+}
+},
+"attn_modules": [
+{
+"kind": "dsaidx",
+"title": "DSA indexer + IndexShare (cross-layer top-k reuse)",
+"p": {
+"iheads": 32,
+"idim": 128,
+"topk": 2048,
+"keynorm": "LN",
+"note": "fp32 scoring · interleaved indexer RoPE",
+"share": {
+"full": 21,
+"shared": 57,
+"total": 78,
+"layers": [
+0,
+1,
+2,
+6,
+10,
+14,
+18,
+22,
+26,
+30,
+34,
+38,
+42,
+46,
+50,
+54,
+58,
+62,
+66,
+70,
+74
+]
+},
+"cache": "k^I cached only on the 21 indexer layers — 57 shared layers cache nothing"
+},
+"notes": [
+"IndexShare: shared layers reuse the nearest prior top-k",
+"pass 2 reuses pass 1's top-k indices — no re-indexing",
+"MTP layer 78 carries its own indexer"
+]
+},
+{
+"kind": "mla",
+"title": "MLA + dual-bank KV for the loop",
+"p": {
+"d": 6144,
+"nh": 64,
+"qlora": 2048,
+"kvlora": 512,
+"nope": 192,
+"rope": 64,
+"v": 256,
+"cache": "KV cache: c_KV 512 + k_R 64 = 576 el/token/layer × 78, + 28 × 128-token sliding-window bank for pass 2",
+"yarn": null
+},
+"notes": [
+"wider MLA: q/k 256 (192 nope + 64 rope) · v 256 · 64 heads",
+"interleaved MRoPE [8,12,12] on the 64-d rope slice · theta 8e6",
+"pass 2: pass-1 full-ctx sparse KV bank + own 128-token SW bank",
+"loop_swa_window 128 — extra loop costs only a SW of KV"
+]
+}
+],
+"attn_bullets": [
+"Loop Transformer: 78 physical layers = 26 prelude + 28 loop (run twice) + 24 coda → 106 effective layer slots (26 + 2×28 + 24)",
+"gated progressive updates: per-iteration per-token gates loop_region_gate_1_0 / _1_1 (6,144 → 1 linear + bias) scale each pass's candidate update into the residual stream — pass 1 writes conservatively, pass 2 opens up",
+"hybrid KV cache: pass 2 reuses pass 1's sparse top-k KV selections plus its own 128-token sliding-window KV bank (loop_swa_window 128)",
+"sparse index reuse: pass 2 reuses the indexer top-k of pass 1 — zero indexing overhead",
+"adapted from a pretrained GLM-5 base by continued training (not from scratch); z.ai claims 2T–3T-class intelligence",
+"MTP: 1 NextN layer at physical layer 78 (eh_proj 6144×12288, own indexer) · 256 routed experts top-8 + 1 shared, first 3 layers dense (d_ff 12,288)",
+"measured census 753,985,860,610 params: backbone 743.39B + MTP 9.95B + vision 0.66B; ~42B physical active / ~56B compute-equivalent"
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",

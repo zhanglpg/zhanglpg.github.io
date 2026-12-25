@@ -1,6 +1,12 @@
 window.ATLAS_CHANGELOG = {
-  "last_run": "2026-12-23 09:33",
+  "last_run": "2026-12-24 09:36",
   "entries": [
+    {
+        "date": "2026-12-24",
+        "added": ["glm-5-4"],
+        "upgraded": [],
+        "note": "Added GLM-5.4 (Z.ai, GLM-5.4 License; verified) — Z.ai's first flagship Loop Transformer, open-weighted Dec 23 after sitting gated since Dec 1: 744B target params (754B with the 1-layer NextN MTP draft at layer 78) obtained by continued training of a pretrained GLM-5 base, executing 78 physical layers as 106 layer slots (26 prelude + 28 looped twice + 24 coda) with per-iteration per-token gates, a hybrid KV cache (pass 2 reuses pass 1's sparse top-k KV selections plus its own 128-token sliding-window bank) and free top-k index reuse; otherwise GLM-5.2-style MLA + DSA (IndexShare 21/78) MoE (256 routed experts top-8 + 1 shared, first 3 layers dense) plus a 24-layer ViT for native image + video, 1M context, 154,880 vocab, MXFP8 (BF16 sibling + RadixArk NVFP4/INT8 quants are derivatives); measured 753.99B = backbone 743.39B + MTP 9.95B + vision 0.66B, ~42B physical / ~56B compute-equivalent active. Considered and skipped: FermionResearch/Neutrino-2 (4.8 GB 'looped' 26.4B = 10.87× compression of tracked Inkling-2-Mini, base_model_relation quantized; + -Draft head), PrimeIntellect/INTELLECT-4 (DeepSeek-V4-Flash-Base RL post-train, config identical to tracked deepseek-v4-flash), inclusionAI Agent-Venus-35BA3B / 125BA6B (agentic post-trains of tracked Qwen4-35B-A3B / Qwen3.8-Flash-Next), internlm/Sage-S2.1-Flash (scientific multimodal post-train, text_config = tracked GLM-5.3-Flash), thinkingmachines/TML-d24-reward-seeker-research (Inkling-2-Mini research sibling), sensenova/SenseNova-Decision-4B (decision class), nvidia Halos-Safety-Reasoner (Qwen3.5-9B AD safety VLM) / ADEPT (robotics RL policies) / FoundationFlow / Cascade-3 touch, inclusionAI Realtime-Venus-Omni-1.5 (empty repo, .gitattributes only), Eas00000n/RepressedMouse (gemma4 persona VLM finetune), MeiGen-AI/LiveVAE (streaming video VAE component), dots-studio/dots.scribe-mini (ASR), SakanaAI/longtail-tts. WATCH: Kimi-K3-Base, Prism-pro and MiniMax-M4 still 401; Muse-Spark-Open unchanged (mod Nov 18); reflection untouched since Dec 9; ostris MGIT preview unchanged (24 likes, still preview); both partials unchanged."
+    },
     {
         "date": "2026-12-23",
         "added": ["dory-2-0-4b"],
@@ -114,12 +120,6 @@ window.ATLAS_CHANGELOG = {
         "added": ["minicpm5-15b-a2-5b", "molmo3-8b"],
         "upgraded": ["kolibri-1-1", "kolibri-1"],
         "note": "Added MiniCPM5 15B-A2.5B (OpenBMB's on-device flagship, uploaded Nov 18 but missed during the Nov 8-27 cron outage: 160 fine-grained experts top-16 with 512-wide expert FFNs, gated GQA with only 2 KV heads, one dense layer, 512K context, 15.00B measured) and Molmo3-8B (Ai2's fully open spatial/3D VLM: a stock Qwen3-8B decoder on a retrained SigLIP 2 so400m tower through a 9-position pooling adapter, plus pointing/subpatch heads and a 2-step mask-diffusion segmentation decoder; 8.70B all-FP32). Upgraded the two Aleph Alpha entries to their public names, Bienenelfe 1 and Bienenelfe 1.1, after the vendor renamed the HF repos - Aleph-Alpha/Kolibri-1 and -1.1 now 307-redirect to Bienenelfe-1/-1.1 at the same commit. Considered and skipped: MiniMax-M4 (2.74T/66B with MSA2 sparse attention and MFlashKV SSD offload, but weights are only promised - no HF repo yet, so it becomes a WATCH item), Lumine2 and MolmoWeb2 (agent post-trains of tracked VLMs), the community recurrent-depth loop adapters on frozen Qwen3.8-Flash-Next and DeepSeek-V4.1-Flash (268 MB add-ons, base weights unchanged), medgemma-2 (medical finetunes), microsoft Aion-1.0 2.3B (Windows OS SLM, previously adjudicated), LiquidAI LFM3-Audio, tencent Hy-Embodied-Apexio and the MiniCPM5 Base/Midtrain/SFT/GGUF/DSpark derivatives."
-    },
-    {
-        "date": "2026-12-03",
-        "added": ["eka-1"],
-        "upgraded": [],
-        "note": "Added Soket AI's EKA-1 (26.3B total / 3.6B active, Apache-2.0, IndiaAI Mission-funded): RASLNet alternates single-purpose blocks instead of fusing mixer+FFN, so 52 layers hold 23 Mamba-2 mixers, 23 MoE-only FFN layers and just 6 MLA layers; LatentMoE runs 128 routed experts top-6 inside a 1,344-d latent plus one 3,712-d shared expert, with a 256K Indic-tuned Unigram vocab and one MTP layer. Measured 26,300,483,392 params from the BF16 safetensors header. Considered and skipped: Lumine2 (Qwen3.5-9B game-agent post-train, stock arch), Flint 1.1 (same base as tracked Flint, post-train only), ByteDance GenFirst (training-method paper on stock SiT/MMDiT backbones), GLM-5.4 (API-only; weights promised after safety hardening, no HF repo), Kandinsky-ImageSR-2.0 (super-resolution class), Nemotron-3.5-Transcribe (ASR), Embla 1.1 (README's layer-pass count conflicts with its config; 4-bit-only MLX)."
     }
 ]
 };
