@@ -8828,6 +8828,206 @@ window.MODELS = [
 ]
 },
 {
+"id": "hy4-1-flash",
+"name": "Hunyuan Hy4.1-flash",
+"org": "Tencent Hunyuan",
+"family": "Hunyuan",
+"released": "2026-12",
+"license": "Tencent Hy License",
+"modality": "multimodal",
+"decoder_type": "MoE",
+"params_total_B": 220,
+"params_active_B": 12,
+"n_layers": 42,
+"d_model": 3072,
+"d_ff": 13824,
+"d_ff_moe": 1536,
+"moe_latent_dim": 1536,
+"n_heads": 32,
+"n_kv_heads": 32,
+"head_dim": 256,
+"attention": "hybrid",
+"attention_detail": "42 layers: 12 sparse-MLA (DSA top-2,048) interleaved 1:3 with 30 SWA MLA (win 511); q_lora 1,024, kv_lora 512.",
+"attn_bullets": [
+"sparse MLA: 32 heads · IndexPool 16×128 indexer → top-2,048 of 1M ctx",
+"SWA MLA: 64 heads · window 511 · interleaved MRoPE [12,10,10] · θ 10M / 10K",
+"LatentMoE: 512 experts top-16 + 1 shared in a 1,536-d latent",
+"Engram bigram/trigram tables (63.5B) at layers 2, 12, 22, 32",
+"iHC: 4 residual streams · sandwich RMSNorm + element-wise gated MLA",
+"DFly2.1 drafter: 5 layers / 0.85B · block 8 · taps layers 25/29/33/37/41"
+],
+"attention_split": {
+"parts": [
+{
+"name": "MLA+DSA",
+"n": 12,
+"type": "MLA",
+"sub": "top-2048"
+},
+{
+"name": "SWA",
+"n": 30,
+"type": "SW",
+"sub": "win 511"
+}
+],
+"pattern": "mmwwwmwwwmwwwmwwwmwwwmwwwmwwwmwwwmwwwmwwwm",
+"pattern_map": {
+"m": "MLA",
+"w": "SW"
+}
+},
+"n_experts": 512,
+"active_experts": 16,
+"shared_experts": 1,
+"vocab_size": 120832,
+"context_length": 1048576,
+"norm": "RMSNorm",
+"norm_placement": "sandwich",
+"pos_encoding": "RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": {
+"encoder": "Hy4 ViT (27L/1152d)",
+"encoder_params_B": 0.43,
+"fusion": "adapter",
+"notes": "27-layer, 1,152-dim, 16-head ViT (patch 16, 2×2 merge, 2D RoPE, up to 2,048 px) adapted from SigLIP2-So400m-Patch16-Res512 + RMSNorm-MLP adapter into 3,072-d; native text + image input."
+},
+"notes": "Tencent's 4.1 update to the cost-optimised Hy4-flash: 220B total (155.5B decoder + 63.5B Engram tables + 0.43B ViT + 0.85B DFly2.1 drafter) with 12B active per token and 1M context. text_config and vision_config are value-identical to Hy4-flash — 42 layers (1 dense + 41 MoE), 12 sparse-MLA + 30 SWA at 1:3, LatentMoE 512 experts top-16 + 1 shared in a 1,536-d latent, Engram bigram/trigram tables at four layers, iHC 4-stream residuals — so the delta is post-training (WorkBuddy RL harness for knowledge work, frontend and computer use) plus the new built-in DFly2.1 speculative drafter: 5 layers, block size 8, logit-correction rank 128, confidence head, fused MTP, reusing the target's KV cache and sparse indices from layers 25/29/33/37/41. BF16 release: 132 shards, index 440,533,691,524 B = 220.27B measured; vocab 120,832; INT4 sibling tencent/Hy4.1-flash-INT4.",
+"sources": [
+"https://hy.tencent.ai/research/hy4-flash",
+"https://github.com/Tencent-Hunyuan/Hy4.1-flash",
+"https://huggingface.co/tencent/Hy4.1-flash",
+"https://huggingface.co/tencent/Hy4.1-flash/raw/main/config.json",
+"https://huggingface.co/tencent/Hy4.1-flash/resolve/main/model.safetensors.index.json"
+],
+"confidence": "verified",
+"param_check_exempt": "Engram n-gram tables (63.5B) sit outside the decoder formula: card's decoder-only total 155.5B vs formula ~154B; headline 220B includes Engram + ViT + drafter"
+},
+{
+"id": "sage-ncp-preview-9b",
+"name": "Sage-NCP-Preview-9B",
+"org": "Shanghai AI Lab",
+"family": "Sage",
+"released": "2026-12",
+"license": "Apache-2.0",
+"modality": "text",
+"decoder_type": "Dense",
+"params_total_B": 8.9,
+"params_active_B": 8.9,
+"n_layers": 32,
+"d_model": 4096,
+"d_ff": 12288,
+"d_ff_moe": null,
+"n_heads": 24,
+"n_kv_heads": 24,
+"head_dim": 256,
+"attention": "hybrid",
+"attention_detail": "Next Concept Prediction stack: 32 layers = token encoder 8 + concept predictor 16 (runs on 4-token mean-pooled chunks, ¼ positions) + token decoder 8; every 4-layer block is 3 Gated DeltaNet layers + 1 QK-normed MLA layer. GDN: 16 QK / 32 V heads × 128, depthwise causal conv k4, L2-normalized q/k, β = σ, g = −e^A·softplus(α + dt_bias), ZeroCenteredRMSNorm + SiLU(z) gate → out_proj 4,096. MLA: 24 heads × 256 (192 content + 64 RoPE), q_lora 1,536, kv_lora 512, v 256, partial RoPE θ 1e7, no output gate.",
+"n_experts": null,
+"active_experts": null,
+"shared_experts": null,
+"vocab_size": 248320,
+"context_length": 262144,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "partial RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": false,
+"vision": null,
+"notes": "Shanghai AI Lab's 9B research preview of Next Concept Prediction (NCP): a dense Gated DeltaNet + MLA hybrid (32 layers = encoder 8 + predictor 16 + token decoder 8) that predicts both the next token and a 4,096-d concept of the next four tokens. The encoder mean-pools hidden states over each 4-token chunk into a concept; the predictor (16 layers at ¼ sequence positions) estimates the next chunk's concept with 32 codebooks (each 128 × 128-d vectors scored by its own head, raw-logit weighted sum) and the decoder fuses that prediction into the token stream via a learned fusion_alpha plus per-layer concept injection. Every layer reads 4 residual streams (q/k/v/residual) mixed by a learned MUDD router over block-end layer history, with cross-MUDD banks feeding the predictor (3 encoder sources) and decoder (3 encoder + 5 predictor sources). 4,096-d hidden, SwiGLU 12,288, 248,320 vocab, 8,192-token Base window (262,144 on Base-Long / Instruct / Agent / Blender), BF16, measured 8,896,598,299 params (index 17,793,196,598 B) vs 8.90B official; Apache-2.0, arXiv 2609.10715.",
+"sources": [
+"https://arxiv.org/abs/2609.10715",
+"https://huggingface.co/internlm/Sage-NCP-Preview-9B-Base",
+"https://huggingface.co/internlm/Sage-NCP-Preview-9B-Instruct/raw/main/config.json",
+"https://huggingface.co/internlm/Sage-NCP-Preview-9B-Base/raw/main/config.json",
+"https://huggingface.co/internlm/Sage-NCP-Preview-9B-Base/resolve/main/model.safetensors.index.json"
+],
+"confidence": "verified",
+"attention_split": {
+"parts": [
+{
+"name": "Gated DeltaNet",
+"n": 24,
+"type": "linear",
+"sub": "3 per 4-layer block"
+},
+{
+"name": "MLA",
+"n": 8,
+"type": "MLA",
+"sub": "q1536 · kv512"
+}
+],
+"pattern": "gggmgggmgggmgggmgggmgggmgggmgggm",
+"pattern_map": {
+"g": "linear",
+"m": "MLA"
+}
+},
+"attn_modules": [
+{
+"kind": "deltanet",
+"title": "Gated DeltaNet (24 layers · 3 of every 4)",
+"p": {
+"d": 4096,
+"kh": 16,
+"vh": 32,
+"dh": 128,
+"conv": 4,
+"proj": "in_proj 12,352 × 4,096 → q | k | v | z | β | α",
+"projSub": "q/k 16×128 · v 32×128 · z 4,096 · β,α 32",
+"qsub": "L2 norm",
+"vsub": "32 × 128",
+"update": "S ← e^g·S + β·k⊗(v − (e^g S)ᵀk)",
+"decayName": "per-v-head decay α = e^g",
+"decaySub": "g = −e^A · softplus(a + bias)",
+"beta": "β = σ(b) per v-head",
+"out": "o = qᵀS → ZeroCenteredRMSNorm ⊗ SiLU(z)",
+"outSub": "→ out_proj 4,096 → 4,096",
+"cacheline": "no KV cache — GDN carries fp32 state 32 × 128 × 128 per layer (+ conv state 8,192 × 4)"
+},
+"notes": [
+"q, k, v projections read three separately routed MUDD streams",
+"q,k L2-normed then repeated ×2 to 32 v-heads",
+"depthwise causal conv k4 + SiLU on q|k|v before the delta rule",
+"dense SwiGLU FFN: fc1 24,576 (gate+up) → 12,288 → 4,096",
+"24 GDN layers = 8 encoder + 16 predictor + 8 decoder"
+]
+},
+{
+"kind": "mla",
+"title": "QK-normed MLA (8 layers · every 4th layer)",
+"p": {
+"d": 4096,
+"nh": 24,
+"qlora": 1536,
+"kvlora": 512,
+"nope": 192,
+"rope": 64,
+"v": 256,
+"cache": "no KV cache in release path — use_cache false, full-prefix recompute per step",
+"yarn": null
+},
+"notes": [
+"q_lora 1,536 (zero-centred RMSNorm) → 24 heads × (192 content + 64 RoPE)",
+"kv_down 576 = 512 latent + 64 shared k_pos → k 192 + v 256",
+"QK RMSNorm content/pos · partial RoPE 64/256 · θ 1e7 · no gate",
+"2 encoder + 4 predictor + 2 decoder MLA layers"
+]
+}
+],
+"attn_bullets": [
+"Next Concept Prediction: encoder 8L (token) → mean-pool ×4 → predictor 16L at ¼ positions → concept → decoder 8L (token)",
+"32 linear heads (4096→128) score 32 codebooks of 128×128-d vectors with raw logits (no softmax) → concat 4,096-d concept",
+"decoder input = fusion_encoder_norm(encoded) + fusion_alpha · fusion_repeated_norm(aligned concept); each decoder layer adds RMSNorm(concept)·0.05 to its 4 streams",
+"MUDD residual routing: every layer reads 4 streams (q/k/v/residual) mixed by a GELU-MLP softmax router over block-end history (block 4) + learned static weights",
+"Cross-MUDD banks: predictor +1 group (3 encoder sources) · decoder +2 groups (3 encoder + 5 predictor sources) · per-layer tanh gate",
+"zero-centred RMSNorm on input/post/final · MuddRMSNorm output scaling init −0.999 · sandwich-style post-attn/MLP norms",
+"Base ctx 8,192 · Base-Long / Instruct / Agent / Blender 262,144 · BF16 · 8.90B measured (index 17,793,196,598 B)"
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",
