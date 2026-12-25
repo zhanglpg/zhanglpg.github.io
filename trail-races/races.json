@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "races": [
     {
       "id": "mogan-2027",
@@ -41,8 +41,8 @@
       "utmb_tenant": "mogan",
       "status": "lottery",
       "status_label": "抽签中",
-      "days_to_race": 115,
-      "days_to_close": -4,
+      "days_to_race": 114,
+      "days_to_close": -5,
       "my_status": "registered",
       "my_note": "已报名，待抽签",
       "my_updated": "2026-12-09"
@@ -86,7 +86,7 @@
       "utmb_tenant": "xtrail",
       "status": "open",
       "status_label": "可报名",
-      "days_to_race": 73,
+      "days_to_race": 72,
       "days_to_close": null
     },
     {
@@ -128,8 +128,8 @@
       "utmb_tenant": "kagaspa",
       "status": "open",
       "status_label": "可报名",
-      "days_to_race": 177,
-      "days_to_close": 97
+      "days_to_race": 176,
+      "days_to_close": 96
     },
     {
       "id": "tnf100-guguan-2027",
@@ -168,8 +168,8 @@
       "verified_at": "2026-12-09",
       "status": "open",
       "status_label": "可报名",
-      "days_to_race": 122,
-      "days_to_close": 38
+      "days_to_race": 121,
+      "days_to_close": 37
     },
     {
       "id": "hk100-third-2027",
@@ -610,7 +610,7 @@
       "verified_at": "2026-12-09",
       "status": "upcoming",
       "status_label": "未开放",
-      "days_to_race": 163,
+      "days_to_race": 162,
       "days_to_close": null
     },
     {
