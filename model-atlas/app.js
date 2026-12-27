@@ -540,7 +540,7 @@
       T(RX + 90, inY, esc(p.qlabel || 'c_Q (MLA query latent)'), { fs: 9.5, fill: DIM, fw: 600 });
       const rA = y0 + hP - 66;
       pbox(RX + 10, rA, 140, 40, 'wq_b → q^I', `${num(p.iheads)} × ${num(p.idim)}`);
-      pbox(RX + 164, rA, 150, 40, `wk → ${esc(p.keynorm || 'LN')} → k^I`, `${num(p.idim)} — 1 shared / token`);
+      pbox(RX + 164, rA, 150, 40, `wk → ${esc(p.keynorm || 'LN')} → k^I`, p.wksub ? esc(p.wksub) : `${num(p.idim)} — 1 shared / token`);
       pbox(RX + 328, rA, 100, 40, `w (${num(p.iheads)})`, 'head weights');
       cacheTag(RX + 268, rA - 6);
       feedUp(RX + 90, inY - 12, [{ x: RX + 80, bottom: rA + 40 }]);
