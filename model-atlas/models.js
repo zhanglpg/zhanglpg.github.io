@@ -9180,6 +9180,100 @@ window.MODELS = [
 ]
 },
 {
+"id": "pascal-mini-base",
+"name": "Pascal Mini Base",
+"org": "Aspas Labs",
+"family": "Pascal",
+"released": "2026-12",
+"license": "Undeclared (no LICENSE file at release)",
+"modality": "text",
+"decoder_type": "MoE",
+"params_total_B": 1.098,
+"params_active_B": 0.359,
+"n_layers": 8,
+"d_model": 1536,
+"d_ff": 4096,
+"d_ff_moe": 1408,
+"n_heads": 12,
+"n_kv_heads": 4,
+"head_dim": 128,
+"attention": "hybrid",
+"attention_detail": "8 stored blocks = 2 dense prelude + 4 MoE core (applied twice) + 2 dense coda, giving 12 logical layer applications; GQA 12 query / 4 key-value heads, head_dim 128, RoPE theta 500,000, sliding window 2,048 on all but global logical layers 1, 5, 9, 11 (physical prelude 1, core 3 on both passes, coda 1); pre-norm RMSNorm, no QK-norm, no biases.",
+"n_experts": 34,
+"active_experts": 2,
+"shared_experts": 1,
+"vocab_size": 49152,
+"context_length": 32768,
+"norm": "RMSNorm",
+"norm_placement": "pre",
+"pos_encoding": "RoPE",
+"activation": "SwiGLU",
+"tie_embeddings": true,
+"vision": null,
+"notes": "Aspas Labs (Brazil) trains Pascal Mini Base from scratch on 15B tokens (30% Brazilian Portuguese, 30% English, 25% code, 10% mathematics, 5% structured text) on a single H100 for an estimated US$539. Eight stored layers — a 2-layer dense prelude, a 4-layer sparse core applied twice, a 2-layer dense coda — give twelve layer applications per token: the core state starts at zero, each pass forms u(r) = h(r) + alpha_r*h0 + e_r (h0 = prelude output, alpha_r a learned scalar initialised to 1, e_r a learned pass embedding) and re-runs the same attention, expert and norm weights with its own router (4 blocks x 2 passes = 8 FP32 top-2-of-34 routers; cross-pass expert-set Jaccard 0.04 and forcing pass-1 routing on pass 2 costs +0.203 nats). The second pass is mandatory — one-pass evaluation degrades bits-per-byte from 0.885 to 1.246 on Brazilian Portuguese — and more than two passes is undefined (alpha and e are allocated for six, only two trained). 34 routed SwiGLU experts (d_ff 1,408) + 1 shared (d_ff 768) per core layer; GQA 12 Q / 4 KV heads x 128 with RoPE theta 500,000 and sliding window 2,048 except global at logical layers 1/5/9/11; 49,152-token byte-level BPE, tied embeddings, RMSNorm, 32,768 max positions (demonstrated at 2,048; YaRN x16 on the four global layers proposed but not trained). Weights are FP32, 84 tensors, 1,098,312,198 params measured (embed 75.50M + prelude 50.34M + core 921.92M + coda 50.34M + 8 routers 0.42M + norms/alpha/e 15K); the \"1.2B\" figure adds the frozen SigLIP2-B/16 encoder (92.9M) and a 9.4M projector that are not in this text-only checkpoint. Active per token: 267.6M in one pass, 319.7M distinct upper bound across two passes, 359.0M matrix-multiplication parameters for the two-pass execution (the number used here). No license is declared on the Hub repo or in the report (which states the license was unverified at this revision); benchmarks are weak (MMLU 25.8%, nine-task average 41.1%) while bits-per-byte on Brazilian Portuguese leads seven compact models (0.836 vs 0.953 next).",
+"sources": [
+"https://huggingface.co/aspaslabs/pascal-mini-base/resolve/main/technical-report.pdf",
+"https://huggingface.co/aspaslabs/pascal-mini-base",
+"https://huggingface.co/aspaslabs/pascal-mini-base/raw/main/config.json",
+"https://huggingface.co/aspaslabs/pascal-mini-base/raw/main/README.md",
+"https://huggingface.co/aspaslabs/pascal-mini-base/resolve/main/model.safetensors"
+],
+"confidence": "verified",
+"dense_first_layers": 2,
+"attention_split": {
+"parts": [
+{
+"name": "Sliding",
+"n": 5,
+"type": "sliding",
+"sub": "win 2048"
+},
+{
+"name": "Global",
+"n": 3,
+"type": "global",
+"sub": "RoPE θ 500k"
+}
+],
+"pattern": "sgsssgsg",
+"pattern_map": {
+"s": "sliding",
+"g": "global"
+}
+},
+"attn_modules": [
+{
+"kind": "gqa",
+"title": "GQA — 12 Q / 4 KV heads × 128 · sliding 2,048 + global",
+"p": {
+"d": 1536,
+"nq": 12,
+"nkv": 4,
+"dh": 128,
+"rope": "RoPE θ 500,000 on all layers",
+"cache": "8 physical layers → 12 applications: 3 global + 5 sliding (2,048); KV size 2 × 4 × 128 × 8 layers"
+},
+"notes": [
+"global only at logical layers 1, 5, 9, 11 (prelude 1, core 3, coda 1)",
+"other layers sliding window 2,048; pretraining seq len was also 2,048",
+"no QK-norm, no attention bias, no sliding-window gate",
+"same attention weights run on both core passes"
+]
+}
+],
+"attn_bullets": [
+"8 physical blocks = 2 dense prelude + 4 MoE core + 2 dense coda; the core runs twice → 12 logical layer applications",
+"recurrence: h(0)=0; u(r) = h(r) + α_r·h0 + e_r (h0 = prelude out, α_r learned scalar init 1, e_r learned pass embedding); h(r+1) = C4∘C3∘C2∘C1(u(r))",
+"separate router per pass (4 blocks × 2 passes = 8 FP32 top-2-of-34 routers); cross-pass expert-set Jaccard 0.04, reusing pass-1 routing costs +0.203 nats",
+"attention, experts and norms are shared by the two passes — only the router, α_r and e_r differ",
+"second pass is mandatory: one-pass evaluation degrades bits/byte 0.885 → 1.246 (Brazilian Portuguese); >2 passes undefined (α, e allocated for 6)",
+"2 prelude and 2 coda layers are dense SwiGLU (d_ff 4,096); only the 4 core layers are MoE",
+"measured census 1,098,312,198 F32 params (84 tensors): embed 75.50M tied + prelude 50.34M + core 921.92M + coda 50.34M + routers 0.42M",
+"active per token 267.6M one pass · 319.7M distinct upper bound · 359.0M matmul-equivalent (R=2, incl. tied LM head)",
+"32,768 max positions in config but only 2,048 demonstrated; YaRN ×16 on global layers proposed, untrained"
+]
+},
+{
 "id": "glm-4-5",
 "name": "GLM-4.5",
 "org": "Zhipu",
